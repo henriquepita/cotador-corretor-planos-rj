@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Cotador do Corretor — Planos de Saúde RJ</title>
-<meta name="description" content="Ferramenta do corretor: idades, categoria e operadoras geram o total mensal por plano, com rede credenciada por região do RJ e cotação pronta para WhatsApp.">
+<meta name="description" content="Ferramenta do corretor: faixa etária, modalidade, cidade/bairro e operadoras geram o total mensal por plano, com rede credenciada por região do RJ e envio por WhatsApp ou e-mail, só com o valor ou com valor e rede.">
 <style>
 :root{color-scheme:light dark;
 --azul:#0b3d91;--azul-vivo:#0b5ed7;--azul-claro:#e3edfb;
@@ -155,43 +155,131 @@ details.secao .corpo{margin-top:14px}
 .prestador .tipo{font-size:.72rem;font-weight:900;padding:2px 8px;border-radius:999px;background:var(--azul-claro);color:var(--azul-vivo);margin-right:6px;white-space:nowrap}
 .prestador .onde{display:block;color:var(--suave);font-size:.85rem;font-weight:600}
 .legenda{color:var(--suave);font-size:.88rem;margin:10px 0 0}
+
+/* --- Triagem, menu inferior e envio (edit 13/12/2026) --- */
+.app{padding-bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.cabecalho{flex-direction:column;text-align:center;gap:8px;margin:4px 0 16px}
+.marca{padding:14px 26px;border-radius:20px}
+.marca img{width:min(300px,74vw)}
+.cabecalho h1{font-size:1.42rem;margin:4px 0 0}
+.cabecalho .sub{max-width:520px}
+@media(max-width:560px){.marca{padding:10px 18px}.marca img{width:min(260px,72vw)}.cabecalho h1{font-size:1.28rem}}
+.rotulo-grupo{font-weight:900;margin:0 0 8px}
+.segmento button small{display:block;font-weight:700;font-size:.78rem;opacity:.82;margin-top:2px}
+.vida select{font-size:1.08rem;font-weight:800}
+.caixa-marcar{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--linha);
+border-radius:14px;padding:13px 14px;margin:14px 0 0;cursor:pointer;background:var(--card)}
+.caixa-marcar input{flex:none;width:28px;height:28px;min-height:28px;margin:2px 0 0;padding:0;
+accent-color:var(--verde-vivo);cursor:pointer}
+.caixa-marcar strong{display:block;line-height:1.25}
+.caixa-marcar small{display:block;color:var(--suave);font-weight:600;margin-top:2px;line-height:1.35}
+.caixa-marcar:has(input:checked){border-color:var(--verde-vivo);background:var(--verde-claro)}
+#area-dependentes{margin-top:12px}
+.op small{display:block;color:var(--suave);font-weight:700;font-size:.76rem;line-height:1.25;margin-top:3px}
+.op[aria-pressed="true"] small{color:var(--verde)}
+.envio-box{border:2px solid var(--azul-claro);background:var(--azul-claro);border-radius:16px;
+padding:12px;margin:0 0 14px}
+.envio-box .caixa-marcar{margin:0;background:var(--card)}
+.envio-acoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.envio-acoes .btn{min-height:52px;padding:10px 6px;font-size:.94rem;min-width:0;overflow-wrap:anywhere}
+.res-acoes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.res-acoes .btn{padding:10px 4px;font-size:.92rem}
+.res-acoes .btn-rede{grid-column:span 2}
+.res-acoes .btn-rede-cheia{grid-column:1/-1}
+.res-acoes .btn-pdf{grid-column:auto}
+.menu-inferior{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:40;
+width:min(760px,100%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+background:var(--card);border-top:2px solid var(--linha);
+box-shadow:0 -8px 24px rgba(4,38,94,.14);
+padding:8px 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.menu-inferior button{border:0;background:transparent;color:var(--suave);font:inherit;
+font-weight:800;font-size:.8rem;line-height:1.15;padding:6px 2px;border-radius:12px;cursor:pointer;
+display:flex;flex-direction:column;align-items:center;gap:4px;min-height:58px;justify-content:center}
+.menu-inferior button svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;
+stroke-linecap:round;stroke-linejoin:round}
+.menu-inferior button:active,.menu-inferior button.ativo{color:var(--azul-vivo);background:var(--azul-claro)}
+.menu-inferior button[data-nav="email"]{color:var(--verde)}
+.menu-inferior button[data-nav="email"]:active{background:var(--verde-claro)}
+.folha-fundo{position:fixed;inset:0;z-index:50;background:rgba(4,24,54,.55);
+display:flex;align-items:flex-end;justify-content:center}
+.folha{background:var(--card);color:var(--texto);width:min(640px,100%);max-height:88vh;overflow:auto;
+border-radius:22px 22px 0 0;padding:16px 16px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:700px){.folha-fundo{align-items:center;padding:20px}.folha{border-radius:22px}}
+.folha-cab{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.folha-cab h2{font-size:1.18rem;margin:0;flex:1}
+.folha-fechar{flex:none;width:46px;height:46px;border-radius:50%;border:2px solid var(--linha);
+background:var(--card);color:var(--texto);font-size:1.45rem;font-weight:900;cursor:pointer;line-height:1}
+.folha-dica{color:var(--suave);font-weight:600;margin:0 0 12px}
+.folha-opcoes{display:grid;gap:10px}
+.folha-opcoes button{text-align:left;border:2px solid var(--linha);border-radius:16px;background:var(--card);
+color:var(--texto);font:inherit;padding:14px;cursor:pointer;min-height:64px}
+.folha-opcoes button strong{display:block;font-size:1.05rem}
+.folha-opcoes button small{color:var(--suave);font-weight:700}
+.folha-opcoes button[aria-pressed="true"]{border-color:var(--azul);background:var(--azul-claro)}
+.folha-ops{display:grid;gap:8px}
+.folha-op{display:flex;align-items:center;gap:12px;border:2px solid var(--linha);border-radius:14px;
+padding:8px 12px;cursor:pointer;min-height:60px}
+.folha-op:has(input:checked){border-color:var(--verde-vivo);background:var(--verde-claro)}
+.folha-op input{flex:none;width:26px;height:26px;min-height:26px;margin:0;padding:0;accent-color:var(--verde-vivo)}
+.folha-op .rede-logo{width:76px;height:42px}
+.folha-op strong{flex:1;line-height:1.2}
+.folha-op small{display:block;color:var(--suave);font-weight:700}
+.envio-acoes-folha{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:430px){.envio-acoes{grid-template-columns:1fr 1fr}.envio-acoes .btn:first-child{grid-column:1/-1}
+.envio-acoes-folha{grid-template-columns:1fr 1fr}.envio-acoes-folha .btn:first-child{grid-column:1/-1}}
+@media print{.menu-inferior,.folha-fundo{display:none!important}.app{padding-bottom:20px}}
+
 </style>
 </head>
 <body>
 <main class="app">
   <header class="cabecalho">
     <div class="marca"><img src="assets/bf06b464ea67077e.png" alt="Planos de Saúde do Rio" width="418" height="235"></div>
-    <div>
-      <h1>Cotador do corretor</h1>
-      <p class="sub">Idades + categoria + operadoras = total mensal por plano, na hora.</p>
-    </div>
+    <h1>Cotador do corretor</h1>
+    <p class="sub">Triagem, operadoras e total mensal por plano — com rede credenciada por região para enviar ao cliente.</p>
   </header>
 
-  <section class="secao" aria-labelledby="t1">
-    <h2 id="t1"><span class="passo">1</span> Vidas e categoria</h2>
-    <div class="segmento" id="categorias" role="group" aria-label="Categoria">
-      <button type="button" data-cat="individual" aria-pressed="true">Individual</button>
-      <button type="button" data-cat="adesao" aria-pressed="false">Coletivo por adesão</button>
-      <button type="button" data-cat="empresarial" aria-pressed="false">Empresarial / MEI</button>
+  <section class="secao" aria-labelledby="t1" id="secao-triagem">
+    <h2 id="t1"><span class="passo">1</span> Triagem do atendimento</h2>
+
+    <p class="rotulo-grupo">Modalidade de contratação</p>
+    <div class="segmento" id="categorias" role="group" aria-label="Modalidade de contratação">
+      <button type="button" data-cat="individual" aria-pressed="true">Individual<small>Titular e dependentes</small></button>
+      <button type="button" data-cat="adesao" aria-pressed="false">Coletivo por adesão<small>Entidade / profissão</small></button>
+      <button type="button" data-cat="empresarial" aria-pressed="false">Empresarial / MEI<small>A partir de 2 vidas</small></button>
     </div>
-    <p class="aviso" id="aviso-mei" hidden>Empresarial/MEI costuma exigir a partir de 2 vidas. Adicione um dependente ou sócio para cotar.</p>
+    <p class="aviso" id="aviso-mei" hidden>Empresarial/MEI costuma exigir a partir de 2 vidas. Marque a caixa de dependentes abaixo e adicione o dependente ou sócio.</p>
+
     <div class="vidas" id="vidas"></div>
-    <button type="button" class="btn btn-contorno btn-largo" id="add-vida">+ Adicionar dependente</button>
+
+    <label class="caixa-marcar" for="tem-dependentes">
+      <input type="checkbox" id="tem-dependentes">
+      <span><strong>Vai haver dependentes no plano?</strong><small>Marque para adicionar cônjuge, filhos ou sócio, cada um na sua faixa etária.</small></span>
+    </label>
+    <div id="area-dependentes" hidden>
+      <div class="vidas" id="dependentes"></div>
+      <button type="button" class="btn btn-contorno btn-largo" id="add-vida">+ Adicionar dependente</button>
+    </div>
+
     <div class="duo" style="margin-top:14px">
+      <label class="campo"><span>Cidade ou bairro onde mora</span>
+        <input id="cidade-bairro" type="text" placeholder="Ex.: Nova Iguaçu, Barra da Tijuca, Niterói…" autocomplete="off">
+      </label>
+      <label class="campo"><span>Região (RJ ou outro)</span>
+        <select id="regiao"></select>
+      </label>
       <label class="campo" id="campo-profissao" hidden><span>Profissão (adesão)</span>
         <input id="profissao" type="text" placeholder="Ex.: professor, servidor, liberal…" autocomplete="off">
       </label>
-      <label class="campo"><span>Cidade / região do cliente</span>
-        <select id="regiao"></select>
-      </label>
       <label class="campo"><span>Nome do cliente (opcional)</span>
-        <input id="cliente" type="text" placeholder="Para a mensagem do WhatsApp" autocomplete="off">
+        <input id="cliente" type="text" placeholder="Para a mensagem de envio" autocomplete="off">
       </label>
     </div>
   </section>
 
-  <section class="secao" aria-labelledby="t2">
-    <h2 id="t2"><span class="passo">2</span> Operadoras</h2>
+  <section class="secao" aria-labelledby="t2" id="secao-operadoras">
+    <h2 id="t2"><span class="passo">2</span> Operadoras para cotar</h2>
+    <p class="resumo" id="ops-resumo"></p>
     <div class="ops" id="ops"></div>
     <div class="ops-acoes">
       <button type="button" class="btn btn-contorno" id="ops-todas">Marcar todas</button>
@@ -199,8 +287,21 @@ details.secao .corpo{margin-top:14px}
     </div>
   </section>
 
-  <section class="secao" aria-labelledby="t3">
-    <h2 id="t3"><span class="passo">3</span> Resultado</h2>
+  <section class="secao" aria-labelledby="t3" id="secao-resultado">
+    <h2 id="t3"><span class="passo">3</span> Resultado e envio</h2>
+
+    <div class="envio-box">
+      <label class="caixa-marcar caixa-envio" for="incluir-rede">
+        <input type="checkbox" id="incluir-rede">
+        <span><strong>Incluir a rede credenciada no envio</strong><small id="incluir-rede-dica">Desmarcado: envia só o valor. Marcado: envia o valor junto com a rede do plano, por região, com os hospitais da região do cliente.</small></span>
+      </label>
+      <div class="envio-acoes">
+        <button type="button" class="btn btn-azul" id="copiar-tudo">Copiar comparativo</button>
+        <a class="btn btn-verde" id="wa-tudo" target="_blank" rel="noopener" href="#">WhatsApp</a>
+        <a class="btn btn-contorno" id="email-tudo" href="#">E-mail</a>
+      </div>
+    </div>
+
     <div class="chips" id="filtro-copart" role="group" aria-label="Filtrar por coparticipação">
       <button type="button" data-cop="" aria-pressed="true">Todas</button>
       <button type="button" data-cop="Sem coparticipação" aria-pressed="false">Sem copart.</button>
@@ -214,12 +315,11 @@ details.secao .corpo{margin-top:14px}
     </div>
     <p class="resumo" id="resumo"></p>
     <div id="resultados"></div>
-    <button type="button" class="btn btn-azul btn-largo" id="copiar-tudo">Copiar comparativo completo</button>
   </section>
 
   <section class="secao" aria-labelledby="t4" id="secao-rede">
-    <h2 id="t4"><span class="passo">4</span> Rede credenciada por operadora e plano</h2>
-    <p class="rede-nota">Rede extraída do <strong>Simulador Online em 13/12/2026</strong>, separada por operadora e plano, com hospitais, clínicas e laboratórios por cidade/zona do RJ. Planos da categoria do passo 1 vêm primeiro; depois, os demais planos do simulador. Unimed Regional Fluminense atualizada por plano (Estilo/Estilo Plus Flex, Uni Fácil Regional/Estadual e linha AD Qualicorp). Uni Fácil Nacional (enfermaria/apartamento) não veio nos PDFs do simulador e não tem plano correspondente no cotador — conferir, sem rede associada. Hapvida Smart 400 e Cemeru Fit também seguem como conferir. Contagens de prestadores únicos listados, após deduplicação de variantes repetidas. Confira a rede na contratação.</p>
+    <h2 id="t4"><span class="passo">4</span> Rede credenciada, operadora por operadora</h2>
+    <p class="rede-nota">Toque numa operadora para abrir os planos dela, um a um. Rede extraída do <strong>Simulador Online em 13/12/2026</strong>, separada por operadora, plano e região do RJ (hospitais, clínicas e laboratórios). Planos da modalidade da triagem vêm primeiro; depois, os demais planos do simulador. Unimed Regional Fluminense atualizada por plano (Estilo/Estilo Plus Flex, Uni Fácil Regional/Estadual e linha AD Qualicorp). Uni Fácil Nacional (enfermaria/apartamento) não veio nos PDFs do simulador e não tem plano correspondente no cotador — conferir, sem rede associada. Hapvida Smart 400 e Cemeru Fit também seguem como conferir. Contagens de prestadores únicos listados, após deduplicação. Confira a rede na contratação.</p>
     <label class="campo busca"><span>Buscar hospital, clínica, laboratório ou cidade</span>
       <input id="busca-rede" type="search" placeholder="Ex.: Hospital Badim, Barra, Nova Iguaçu…" autocomplete="off">
     </label>
@@ -234,7 +334,7 @@ details.secao .corpo{margin-top:14px}
     <p class="legenda">Códigos do simulador: H internação · PS pronto-socorro · PSA PS adulto · PSI PS infantil · PSO PS ortopédico · M maternidade · PA pronto atendimento · AMB ambulatório · *NE atendimento não especificado pela operadora.</p>
   </section>
 
-  <details class="secao">
+  <details class="secao" id="secao-tabelas">
     <summary><span class="passo">5</span> Tabelas em PDF</summary>
     <div class="corpo">
       <label class="campo busca"><span>Buscar tabela</span>
@@ -246,6 +346,76 @@ details.secao .corpo{margin-top:14px}
 
   <p class="rodape">Valores das tabelas atuais do site/app Planos de Saúde do Rio. Preço final, rede e carências confirmados na cotação.</p>
 </main>
+
+<nav class="menu-inferior" aria-label="Menu do cotador">
+  <button type="button" data-nav="operadoras">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+    <span>Operadoras</span>
+  </button>
+  <button type="button" data-nav="categoria">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
+    <span>Categoria</span>
+  </button>
+  <button type="button" data-nav="rede">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h3a1 1 0 0 1 1 1v11"/><path d="M2 21h20"/><path d="M10 7v6M7 10h6"/></svg>
+    <span>Rede credenciada</span>
+  </button>
+  <button type="button" data-nav="email">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+    <span>Enviar e-mail</span>
+  </button>
+</nav>
+
+<div class="folha-fundo" id="folha-fundo" hidden>
+  <div class="folha" role="dialog" aria-modal="true" aria-labelledby="folha-titulo">
+    <div class="folha-cab">
+      <h2 id="folha-titulo"></h2>
+      <button type="button" class="folha-fechar" id="folha-fechar" aria-label="Fechar">×</button>
+    </div>
+
+    <div class="folha-corpo" id="folha-categoria" hidden>
+      <p class="folha-dica">Triage o atendimento: escolha a modalidade e o resultado recalcula na hora.</p>
+      <div class="folha-opcoes" id="folha-categorias">
+        <button type="button" data-cat="individual" aria-pressed="true"><strong>Individual</strong><small>Pessoa física — titular e dependentes</small></button>
+        <button type="button" data-cat="adesao" aria-pressed="false"><strong>Coletivo por adesão</strong><small>Via entidade de classe ou profissão</small></button>
+        <button type="button" data-cat="empresarial" aria-pressed="false"><strong>Empresarial / MEI</strong><small>MEI ou empresa, a partir de 2 vidas</small></button>
+      </div>
+      <button type="button" class="btn btn-azul btn-largo" data-ir="secao-triagem">Continuar a triagem</button>
+    </div>
+
+    <div class="folha-corpo" id="folha-operadoras" hidden>
+      <p class="folha-dica">Marque as operadoras que quer cotar nesta modalidade.</p>
+      <div class="folha-ops" id="folha-ops"></div>
+      <div class="ops-acoes">
+        <button type="button" class="btn btn-contorno" id="folha-ops-todas">Marcar todas</button>
+        <button type="button" class="btn btn-contorno" id="folha-ops-limpar">Limpar</button>
+      </div>
+      <button type="button" class="btn btn-azul btn-largo" data-ir="secao-resultado">Ver resultado</button>
+    </div>
+
+    <div class="folha-corpo" id="folha-enviar" hidden>
+      <p class="folha-dica" id="envio-dica">Escolha o plano e como enviar: só o valor, ou o valor junto com a rede credenciada.</p>
+      <label class="campo"><span>Plano da cotação</span>
+        <select id="envio-plano"></select>
+      </label>
+      <label class="caixa-marcar caixa-envio" for="envio-incluir-rede">
+        <input type="checkbox" id="envio-incluir-rede">
+        <span><strong>Enviar valor + rede credenciada</strong><small>Desmarcado, vai só o valor. Marcado, vai o valor e a rede do plano por região, com os hospitais da região do cliente.</small></span>
+      </label>
+      <label class="campo" style="margin-top:12px"><span>E-mail do cliente (opcional)</span>
+        <input id="envio-email" type="email" placeholder="cliente@email.com" autocomplete="off">
+      </label>
+      <label class="campo"><span>WhatsApp do cliente (opcional)</span>
+        <input id="envio-wa" type="tel" placeholder="(21) 9xxxx-xxxx — vazio usa o seu número" autocomplete="off">
+      </label>
+      <div class="envio-acoes envio-acoes-folha">
+        <a class="btn btn-azul" id="envio-email-btn" href="#">Enviar por e-mail</a>
+        <a class="btn btn-verde" id="envio-wa-btn" target="_blank" rel="noopener" href="#">WhatsApp</a>
+        <button type="button" class="btn btn-contorno" id="envio-copiar">Copiar</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>
 var DADOS = {"planos":[{"op":"Amil","cat":"individual","plano":"Bronze RJ","copart":"Copart Total","vig":"Novembro/2026","ref":false,"nota":"Preço confirmado de 34 a 53 anos; outras idades a conferir.","pdf":null,"faixas":[[34,38,296.39],[39,43,331.07],[44,48,457.21],[49,53,545.92]]},{"op":"Amil","cat":"individual","plano":"Bronze RJ","copart":"Copart Parcial","vig":"Novembro/2026","ref":false,"nota":"Preço confirmado de 34 a 53 anos; outras idades a conferir.","pdf":null,"faixas":[[34,38,395.18],[39,43,441.43],[44,48,609.61],[49,53,727.88]]},{"op":"Amil","cat":"individual","plano":"Prata RJ","copart":"Copart Parcial","vig":"Reajuste anual fev/2027","ref":false,"nota":"","pdf":"assets/f5d6b84d9531b3e7.pdf","faixas":[[0,18,474.44],[19,23,555.1],[24,28,677.21],[29,33,812.66],[34,38,853.3],[39,43,938.64],[44,48,1173.3],[49,53,1290.65],[54,58,1613.3],[59,999,2823.3]]},{"op":"Amil","cat":"individual","plano":"Ouro","copart":"Copart Parcial","vig":"Reajuste anual fev/2027","ref":false,"nota":"","pdf":"assets/f5d6b84d9531b3e7.pdf","faixas":[[0,18,576.86],[19,23,674.92],[24,28,823.43],[29,33,988.09],[34,38,1037.51],[39,43,1141.27],[44,48,1426.58],[49,53,1569.24],[54,58,1961.56],[59,999,3432.72]]},{"op":"Amil","cat":"individual","plano":"Platinum R1","copart":"Copart Parcial","vig":"Reajuste anual fev/2027","ref":false,"nota":"","pdf":"assets/f5d6b84d9531b3e7.pdf","faixas":[[0,18,671.88],[19,23,786.1],[24,28,959.04],[29,33,1150.85],[34,38,1208.39],[39,43,1329.23],[44,48,1661.53],[49,53,1827.68],[54,58,2284.62],[59,999,3998.09]]},{"op":"Amil","cat":"individual","plano":"Platinum R2","copart":"Copart Parcial","vig":"Reajuste anual fev/2027","ref":false,"nota":"","pdf":"assets/f5d6b84d9531b3e7.pdf","faixas":[[0,18,678.54],[19,23,793.88],[24,28,968.54],[29,33,1162.24],[34,38,1220.36],[39,43,1342.38],[44,48,1677.98],[49,53,1845.79],[54,58,2307.24],[59,999,4037.68]]},{"op":"Assim Saúde","cat":"individual","plano":"A50 Individual","copart":"Copart Parcial","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Tabela Qualicorp.","pdf":"assets/022f01983a136192.pdf","faixas":[[0,18,316.87],[19,23,326.37],[24,28,398.17],[29,33,537.53],[34,38,564.41],[39,43,620.85],[44,48,776.06],[49,53,776.06],[54,58,970.07],[59,999,1697.63]]},{"op":"Assim Saúde","cat":"individual","plano":"A60 Individual","copart":"Copart Parcial","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Tabela Qualicorp.","pdf":"assets/022f01983a136192.pdf","faixas":[[0,18,340.65],[19,23,350.87],[24,28,428.06],[29,33,577.88],[34,38,606.78],[39,43,667.46],[44,48,834.33],[49,53,834.33],[54,58,1042.91],[59,999,1825.09]]},{"op":"Assim Saúde","cat":"individual","plano":"A50 Individual","copart":"Copart Total","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Tabela Qualicorp.","pdf":"assets/022f01983a136192.pdf","faixas":[[0,18,291.51],[19,23,300.26],[24,28,366.32],[29,33,494.53],[34,38,519.26],[39,43,571.19],[44,48,713.98],[49,53,713.98],[54,58,892.48],[59,999,1561.84]]},{"op":"Assim Saúde","cat":"individual","plano":"A60 Individual","copart":"Copart Total","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Tabela Qualicorp.","pdf":"assets/022f01983a136192.pdf","faixas":[[0,18,313.41],[19,23,322.81],[24,28,393.83],[29,33,531.66],[34,38,558.25],[39,43,614.08],[44,48,767.6],[49,53,767.6],[54,58,959.5],[59,999,1679.13]]},{"op":"Leve Saúde","cat":"individual","plano":"Top 100","copart":"Sem coparticipação","vig":"Agosto/2026","ref":false,"nota":"Enfermaria. Idades a partir de 19 anos nesta tabela.","pdf":"assets/e10c8e5979a5bec4.pdf","faixas":[[19,23,275.54],[24,28,316.87],[29,33,348.56],[34,38,348.56],[39,43,383.42],[44,48,515.71],[49,53,567.27],[54,58,737.46],[59,999,1106.18]]},{"op":"Leve Saúde","cat":"individual","plano":"Top 200","copart":"Sem coparticipação","vig":"Agosto/2026","ref":false,"nota":"Enfermaria. Idades a partir de 19 anos nesta tabela.","pdf":"assets/e10c8e5979a5bec4.pdf","faixas":[[19,23,396.24],[24,28,413.28],[29,33,454.61],[34,38,500.07],[39,43,530.08],[44,48,698.64],[49,53,781.78],[54,58,938.13],[59,999,1228.95]]},{"op":"Leve Saúde","cat":"individual","plano":"Leve Fácil","copart":"Sem coparticipação","vig":"Abril/2026","ref":true,"nota":"Ambulatorial. Referência (tabela mais antiga).","pdf":"assets/e10c8e5979a5bec4.pdf","faixas":[[19,23,182.3],[24,28,182.3],[29,33,218.76],[34,38,240.64],[39,43,269.52],[44,48,336.9],[49,53,387.43],[54,58,445.55],[59,999,601.48]]},{"op":"Samoc","cat":"individual","plano":"Produto 400","copart":"Sem coparticipação","vig":"01/01/2025","ref":true,"nota":"Sem data final no arquivo; confirmar valor atual.","pdf":"assets/1c190aeafe094b20.pdf","faixas":[[0,18,208.65],[19,23,281.68],[24,28,281.68],[29,33,281.68],[34,38,301.4],[39,43,352.63],[44,48,458.42],[49,53,545.52],[54,58,643.71],[59,999,1004.2]]},{"op":"Samoc","cat":"individual","plano":"Produto 500","copart":"Sem coparticipação","vig":"01/01/2025","ref":true,"nota":"Sem data final no arquivo; confirmar valor atual.","pdf":"assets/1c190aeafe094b20.pdf","faixas":[[0,18,200.09],[19,23,270.12],[24,28,270.12],[29,33,270.12],[34,38,289.03],[39,43,338.16],[44,48,439.61],[49,53,523.14],[54,58,617.3],[59,999,963.0]]},{"op":"Hapvida","cat":"individual","plano":"Smart Rio enfermaria","copart":"Copart Parcial","vig":"Julho/2026","ref":false,"nota":"Taxa de implantação de R$ 25,00 por contrato.","pdf":null,"faixas":[[0,18,340.76],[19,23,349.43],[24,28,359.12],[29,33,399.01],[34,38,412.34],[39,43,453.6],[44,48,668.41],[49,53,678.34],[54,58,830.84],[59,999,1279.51]]},{"op":"Hapvida","cat":"individual","plano":"Smart Rio enfermaria","copart":"Copart Total","vig":"Julho/2026","ref":false,"nota":"Taxa de implantação de R$ 25,00 por contrato.","pdf":null,"faixas":[[0,18,269.68],[19,23,276.54],[24,28,284.21],[29,33,315.78],[34,38,326.33],[39,43,358.98],[44,48,528.98],[49,53,536.84],[54,58,657.53],[59,999,1012.61]]},{"op":"MedSênior","cat":"individual","plano":"RJ1 enfermaria","copart":"Sem coparticipação","vig":"Outubro/2026","ref":false,"nota":"Planos para 44 anos ou mais nesta tabela.","pdf":"assets/e10c8e5979a5bec4.pdf","faixas":[[44,48,900.82],[49,53,900.82],[54,58,1080.98],[59,999,1416.08]]},{"op":"MedSênior","cat":"individual","plano":"RJ2 apartamento","copart":"Sem coparticipação","vig":"Outubro/2026","ref":false,"nota":"Planos para 44 anos ou mais nesta tabela.","pdf":"assets/e10c8e5979a5bec4.pdf","faixas":[[44,48,1045.54],[49,53,1045.54],[54,58,1254.65],[59,999,1643.59]]},{"op":"MedSênior","cat":"individual","plano":"Black apartamento","copart":"Sem coparticipação","vig":"Outubro/2026","ref":false,"nota":"Planos para 44 anos ou mais nesta tabela.","pdf":"assets/e10c8e5979a5bec4.pdf","faixas":[[44,48,1224.01],[49,53,1224.01],[54,58,1468.81],[59,999,1924.14]]},{"op":"MedSênior","cat":"individual","plano":"Infinite apartamento","copart":"Sem coparticipação","vig":"Outubro/2026","ref":false,"nota":"Planos para 44 anos ou mais nesta tabela.","pdf":"assets/e10c8e5979a5bec4.pdf","faixas":[[44,48,1818.3],[49,53,1818.3],[54,58,2181.96],[59,999,2858.37]]},{"op":"Amil","cat":"adesao","plano":"Bronze RJ","copart":"Copart Parcial","vig":"Reajuste anual fev/2027","ref":false,"nota":"Coletivo. Bronze: grupo de municípios; Prata: estadual; Ouro: grupo de estados.","pdf":"assets/f5d6b84d9531b3e7.pdf","faixas":[[0,18,247.9],[19,23,336.65],[24,28,395.18],[29,33,395.18],[34,38,395.18],[39,43,441.43],[44,48,609.61],[49,53,727.88],[54,58,1046.7],[59,999,1484.22]]},{"op":"Amil","cat":"adesao","plano":"Bronze RJ Mais","copart":"Copart Parcial","vig":"Reajuste anual fev/2027","ref":false,"nota":"Coletivo. Bronze: grupo de municípios; Prata: estadual; Ouro: grupo de estados.","pdf":"assets/f5d6b84d9531b3e7.pdf","faixas":[[0,18,343.8],[19,23,402.25],[24,28,490.75],[29,33,588.9],[34,38,618.34],[39,43,680.17],[44,48,850.22],[49,53,935.23],[54,58,1169.04],[59,999,2045.83]]},{"op":"Amil","cat":"adesao","plano":"Prata RJ","copart":"Copart Parcial","vig":"Reajuste anual fev/2027","ref":false,"nota":"Coletivo. Bronze: grupo de municípios; Prata: estadual; Ouro: grupo de estados.","pdf":"assets/f5d6b84d9531b3e7.pdf","faixas":[[0,18,427.43],[19,23,500.1],[24,28,610.1],[29,33,732.13],[34,38,768.74],[39,43,845.62],[44,48,1057.03],[49,53,1162.73],[54,58,1453.43],[59,999,2543.5]]},{"op":"Amil","cat":"adesao","plano":"Ouro","copart":"Copart Parcial","vig":"Reajuste anual fev/2027","ref":false,"nota":"Coletivo. Bronze: grupo de municípios; Prata: estadual; Ouro: grupo de estados.","pdf":"assets/f5d6b84d9531b3e7.pdf","faixas":[[0,18,519.7],[19,23,608.04],[24,28,741.82],[29,33,890.17],[34,38,934.69],[39,43,1028.17],[44,48,1285.21],[49,53,1413.73],[54,58,1767.17],[59,999,3092.54]]},{"op":"Amil","cat":"adesao","plano":"Bronze RJ","copart":"Copart Total","vig":"Fevereiro/2026","ref":true,"nota":"Adesão Supermed (ANASPL). Referência.","pdf":"assets/3d647c136b2d60a1.pdf","faixas":[[0,18,185.93],[19,23,252.48],[24,28,296.39],[29,33,296.39],[34,38,296.39],[39,43,331.07],[44,48,457.21],[49,53,545.92],[54,58,785.02],[59,999,1113.16]]},{"op":"Assim Saúde","cat":"adesao","plano":"A5","copart":"Copart Parcial","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Adesão Qualicorp. A5 ambulatorial; demais amb. + hosp. com obstetrícia.","pdf":"assets/022f01983a136192.pdf","faixas":[[0,18,155.52],[19,23,211.2],[24,28,232.31],[29,33,253.22],[34,38,257.02],[39,43,269.87],[44,48,382.41],[49,53,516.26],[54,58,619.51],[59,999,932.97]]},{"op":"Assim Saúde","cat":"adesao","plano":"A20","copart":"Copart Parcial","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Adesão Qualicorp. A5 ambulatorial; demais amb. + hosp. com obstetrícia.","pdf":"assets/022f01983a136192.pdf","faixas":[[0,18,238.12],[19,23,285.74],[24,28,328.6],[29,33,361.46],[34,38,361.46],[39,43,397.61],[44,48,576.52],[49,53,634.18],[54,58,824.43],[59,999,1376.8]]},{"op":"Assim Saúde","cat":"adesao","plano":"A40","copart":"Copart Parcial","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Adesão Qualicorp. A5 ambulatorial; demais amb. + hosp. com obstetrícia.","pdf":"assets/022f01983a136192.pdf","faixas":[[0,18,249.51],[19,23,299.42],[24,28,344.33],[29,33,378.77],[34,38,378.77],[39,43,416.65],[44,48,604.13],[49,53,664.54],[54,58,863.9],[59,999,1442.72]]},{"op":"Assim Saúde","cat":"adesao","plano":"A50","copart":"Copart Parcial","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Adesão Qualicorp. A5 ambulatorial; demais amb. + hosp. com obstetrícia.","pdf":"assets/022f01983a136192.pdf","faixas":[[0,18,316.87],[19,23,326.37],[24,28,398.17],[29,33,537.53],[34,38,564.41],[39,43,620.85],[44,48,776.06],[49,53,776.06],[54,58,970.07],[59,999,1697.63]]},{"op":"Assim Saúde","cat":"adesao","plano":"A60","copart":"Copart Parcial","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Adesão Qualicorp. A5 ambulatorial; demais amb. + hosp. com obstetrícia.","pdf":"assets/022f01983a136192.pdf","faixas":[[0,18,340.65],[19,23,350.87],[24,28,428.06],[29,33,577.88],[34,38,606.78],[39,43,667.46],[44,48,834.33],[49,53,834.33],[54,58,1042.91],[59,999,1825.09]]},{"op":"Assim Saúde","cat":"adesao","plano":"A5","copart":"Copart Total","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Adesão Qualicorp. A5 ambulatorial; demais amb. + hosp. com obstetrícia.","pdf":"assets/022f01983a136192.pdf","faixas":[[0,18,143.08],[19,23,194.31],[24,28,213.74],[29,33,232.98],[34,38,236.47],[39,43,248.3],[44,48,351.83],[49,53,474.98],[54,58,569.98],[59,999,858.39]]},{"op":"Assim Saúde","cat":"adesao","plano":"A20","copart":"Copart Total","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Adesão Qualicorp. A5 ambulatorial; demais amb. + hosp. com obstetrícia.","pdf":"assets/022f01983a136192.pdf","faixas":[[0,18,219.08],[19,23,262.89],[24,28,302.33],[29,33,332.56],[34,38,332.56],[39,43,365.82],[44,48,530.43],[49,53,583.47],[54,58,758.51],[59,999,1266.71]]},{"op":"Assim Saúde","cat":"adesao","plano":"A40","copart":"Copart Total","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Adesão Qualicorp. A5 ambulatorial; demais amb. + hosp. com obstetrícia.","pdf":"assets/022f01983a136192.pdf","faixas":[[0,18,229.55],[19,23,275.45],[24,28,316.77],[29,33,348.44],[34,38,348.44],[39,43,383.29],[44,48,555.77],[49,53,611.35],[54,58,794.76],[59,999,1327.24]]},{"op":"Assim Saúde","cat":"adesao","plano":"A50","copart":"Copart Total","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Adesão Qualicorp. A5 ambulatorial; demais amb. + hosp. com obstetrícia.","pdf":"assets/022f01983a136192.pdf","faixas":[[0,18,291.51],[19,23,300.26],[24,28,366.32],[29,33,494.53],[34,38,519.26],[39,43,571.19],[44,48,713.98],[49,53,713.98],[54,58,892.48],[59,999,1561.84]]},{"op":"Assim Saúde","cat":"adesao","plano":"A60","copart":"Copart Total","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Adesão Qualicorp. A5 ambulatorial; demais amb. + hosp. com obstetrícia.","pdf":"assets/022f01983a136192.pdf","faixas":[[0,18,313.41],[19,23,322.81],[24,28,393.83],[29,33,531.66],[34,38,558.25],[39,43,614.08],[44,48,767.6],[49,53,767.6],[54,58,959.5],[59,999,1679.13]]},{"op":"Cemeru","cat":"adesao","plano":"Ouro enfermaria","copart":"Com coparticipação","vig":"Maio/2026","ref":true,"nota":"Adesão Plural (ABPROS), enfermaria. Referência.","pdf":"assets/1479a2c51e8fc56a.pdf","faixas":[[0,18,158.4],[19,23,184.92],[24,28,200.76],[29,33,223.81],[34,38,228.34],[39,43,272.49],[44,48,388.02],[49,53,516.51],[54,58,601.92],[59,999,950.4]]},{"op":"Cemeru","cat":"adesao","plano":"Ouro Plus enfermaria","copart":"Com coparticipação","vig":"Maio/2026","ref":true,"nota":"Adesão Plural (ABPROS), enfermaria. Referência.","pdf":"assets/1479a2c51e8fc56a.pdf","faixas":[[0,18,182.0],[19,23,212.47],[24,28,230.67],[29,33,257.15],[34,38,262.36],[39,43,313.09],[44,48,445.83],[49,53,593.47],[54,58,691.6],[59,999,1092.0]]},{"op":"Cemeru","cat":"adesao","plano":"Diamante enfermaria","copart":"Com coparticipação","vig":"Maio/2026","ref":true,"nota":"Adesão Plural (ABPROS), enfermaria. Referência.","pdf":"assets/1479a2c51e8fc56a.pdf","faixas":[[0,18,217.0],[19,23,253.33],[24,28,275.03],[29,33,306.6],[34,38,312.81],[39,43,373.3],[44,48,531.56],[49,53,707.6],[54,58,824.6],[59,999,1302.0]]},{"op":"Cemeru","cat":"adesao","plano":"Fit enfermaria","copart":"Sem coparticipação","vig":"Jun a set/2025","ref":true,"nota":"Adesão PluralPRO, com desconto. Vigência encerrada: referência.","pdf":"assets/2e5ca5e6096c440f.pdf","faixas":[[0,18,175.75],[19,23,236.55],[24,28,270.75],[29,33,293.55],[34,38,302.1],[39,43,318.25],[44,48,430.35],[49,53,603.25],[54,58,703.0],[59,999,1052.6]]},{"op":"Cemeru","cat":"adesao","plano":"Ouro Plus enfermaria","copart":"Sem coparticipação","vig":"Jun a set/2025","ref":true,"nota":"Adesão PluralPRO, com desconto. Vigência encerrada: referência.","pdf":"assets/2e5ca5e6096c440f.pdf","faixas":[[0,18,232.75],[19,23,313.5],[24,28,332.5],[29,33,370.5],[34,38,418.0],[39,43,451.25],[44,48,570.0],[49,53,722.0],[54,58,940.5],[59,999,1391.75]]},{"op":"Cemeru","cat":"adesao","plano":"Diamante enfermaria","copart":"Sem coparticipação","vig":"Jun a set/2025","ref":true,"nota":"Adesão PluralPRO, com desconto. Vigência encerrada: referência.","pdf":"assets/2e5ca5e6096c440f.pdf","faixas":[[0,18,335.0],[19,23,450.88],[24,28,516.06],[29,33,559.5],[34,38,575.82],[39,43,606.62],[44,48,820.27],[49,53,1149.86],[54,58,1340.07],[59,999,2006.47]]},{"op":"Klini Saúde","cat":"adesao","plano":"Klini 200 AD QC","copart":"Sem coparticipação","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Adesão Qualicorp. Klini 200 municipal; 400/600 grupo de municípios.","pdf":"assets/e48a4acd624cf105.pdf","faixas":[[0,18,186.7],[19,23,214.82],[24,28,236.3],[29,33,257.57],[34,38,261.41],[39,43,274.49],[44,48,457.95],[49,53,618.36],[54,58,742.04],[59,999,1120.15]]},{"op":"Klini Saúde","cat":"adesao","plano":"Klini 200 AD QP","copart":"Sem coparticipação","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Adesão Qualicorp. Klini 200 municipal; 400/600 grupo de municípios.","pdf":"assets/e48a4acd624cf105.pdf","faixas":[[0,18,226.74],[19,23,260.89],[24,28,286.97],[29,33,312.8],[34,38,317.5],[39,43,333.38],[44,48,556.17],[49,53,751.0],[54,58,901.21],[59,999,1360.42]]},{"op":"Klini Saúde","cat":"adesao","plano":"Klini 400 AD QC","copart":"Sem coparticipação","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Adesão Qualicorp. Klini 200 municipal; 400/600 grupo de municípios.","pdf":"assets/e48a4acd624cf105.pdf","faixas":[[0,18,265.5],[19,23,334.4],[24,28,367.85],[29,33,400.96],[34,38,406.97],[39,43,427.32],[44,48,605.52],[49,53,857.67],[54,58,929.0],[59,999,1213.0]]},{"op":"Klini Saúde","cat":"adesao","plano":"Klini 400 AD QP","copart":"Sem coparticipação","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Adesão Qualicorp. Klini 200 municipal; 400/600 grupo de municípios.","pdf":"assets/e48a4acd624cf105.pdf","faixas":[[0,18,322.45],[19,23,406.13],[24,28,446.75],[29,33,486.97],[34,38,494.26],[39,43,518.97],[44,48,735.4],[49,53,1041.66],[54,58,1128.28],[59,999,1473.19]]},{"op":"Klini Saúde","cat":"adesao","plano":"Klini 600 AD QC","copart":"Sem coparticipação","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Adesão Qualicorp. Klini 200 municipal; 400/600 grupo de municípios.","pdf":"assets/e48a4acd624cf105.pdf","faixas":[[0,18,318.6],[19,23,443.91],[24,28,449.58],[29,33,469.34],[34,38,476.5],[39,43,571.31],[44,48,798.68],[49,53,1008.5],[54,58,1091.68],[59,999,1911.58]]},{"op":"Klini Saúde","cat":"adesao","plano":"Klini 600 AD QP","copart":"Sem coparticipação","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Adesão Qualicorp. Klini 200 municipal; 400/600 grupo de municípios.","pdf":"assets/e48a4acd624cf105.pdf","faixas":[[0,18,386.94],[19,23,533.4],[24,28,539.25],[29,33,574.97],[34,38,580.5],[39,43,704.57],[44,48,962.39],[49,53,1218.77],[54,58,1296.96],[59,999,2321.62]]},{"op":"Klini Saúde","cat":"adesao","plano":"Klini 400 AD QC","copart":"Com coparticipação","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Adesão Qualicorp. Grupo de municípios.","pdf":"assets/e48a4acd624cf105.pdf","faixas":[[0,18,207.01],[19,23,278.12],[24,28,305.93],[29,33,333.46],[34,38,338.47],[39,43,355.4],[44,48,503.6],[49,53,776.66],[54,58,841.36],[59,999,1098.56]]},{"op":"Klini Saúde","cat":"adesao","plano":"Klini 400 AD QP","copart":"Com coparticipação","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Adesão Qualicorp. Grupo de municípios.","pdf":"assets/e48a4acd624cf105.pdf","faixas":[[0,18,251.41],[19,23,337.79],[24,28,371.56],[29,33,405.01],[34,38,411.08],[39,43,431.63],[44,48,611.62],[49,53,943.27],[54,58,1021.85],[59,999,1334.2]]},{"op":"Klini Saúde","cat":"adesao","plano":"Klini 600 AD QC","copart":"Com coparticipação","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Adesão Qualicorp. Grupo de municípios.","pdf":"assets/e48a4acd624cf105.pdf","faixas":[[0,18,248.41],[19,23,346.11],[24,28,350.53],[29,33,365.93],[34,38,371.51],[39,43,445.43],[44,48,622.73],[49,53,786.31],[54,58,851.16],[59,999,1490.43]]},{"op":"Klini Saúde","cat":"adesao","plano":"Klini 600 AD QP","copart":"Com coparticipação","vig":"Jul/2026 a jun/2027","ref":false,"nota":"Adesão Qualicorp. Grupo de municípios.","pdf":"assets/e48a4acd624cf105.pdf","faixas":[[0,18,301.7],[19,23,415.88],[24,28,420.45],[29,33,448.3],[34,38,452.61],[39,43,549.35],[44,48,750.36],[49,53,950.25],[54,58,1011.21],[59,999,1810.14]]},{"op":"Hapvida","cat":"adesao","plano":"Smart 300 enfermaria","copart":"Copart Parcial","vig":"Dezembro/2026","ref":false,"nota":"Adesão Qualicorp, enfermaria.","pdf":null,"faixas":[[0,18,446.47],[19,23,489.87],[24,28,503.44],[29,33,559.36],[34,38,578.05],[39,43,635.86],[44,48,905.27],[49,53,918.76],[54,58,1164.72],[59,999,1793.66]]},{"op":"Hapvida","cat":"adesao","plano":"Smart 400 enfermaria","copart":"Copart Parcial","vig":"Dezembro/2026","ref":false,"nota":"Adesão Qualicorp, enfermaria.","pdf":null,"faixas":[[0,18,476.03],[19,23,522.3],[24,28,536.77],[29,33,596.4],[34,38,616.32],[39,43,677.95],[44,48,965.19],[49,53,979.58],[54,58,1241.81],[59,999,1912.4]]},{"op":"Hapvida","cat":"adesao","plano":"Smart 500 enfermaria","copart":"Copart Parcial","vig":"Dezembro/2026","ref":false,"nota":"Adesão Qualicorp, enfermaria.","pdf":null,"faixas":[[0,18,549.95],[19,23,603.4],[24,28,620.11],[29,33,689.0],[34,38,712.02],[39,43,783.23],[44,48,1115.08],[49,53,1131.69],[54,58,1434.64],[59,999,2209.35]]},{"op":"MedSênior","cat":"adesao","plano":"MedSênior Adesão Enf RJ","copart":"Sem coparticipação","vig":"Mar/2026 a fev/2027","ref":false,"nota":"Adesão Qualicorp, 44 anos ou mais. Sem obstetrícia.","pdf":"assets/fff99ecdca57607e.pdf","faixas":[[44,48,810.73],[49,53,810.73],[54,58,972.88],[59,999,1274.47]]},{"op":"MedSênior","cat":"adesao","plano":"MedSênior Adesão Apt RJ","copart":"Sem coparticipação","vig":"Mar/2026 a fev/2027","ref":false,"nota":"Adesão Qualicorp, 44 anos ou mais. Sem obstetrícia.","pdf":"assets/fff99ecdca57607e.pdf","faixas":[[44,48,972.88],[49,53,972.88],[54,58,1167.46],[59,999,1529.37]]},{"op":"MedSênior","cat":"adesao","plano":"Black Adesão 5","copart":"Sem coparticipação","vig":"Mar/2026 a fev/2027","ref":false,"nota":"Adesão Qualicorp, 44 anos ou mais. Sem obstetrícia.","pdf":"assets/fff99ecdca57607e.pdf","faixas":[[44,48,1085.33],[49,53,1085.33],[54,58,1302.4],[59,999,1706.14]]},{"op":"MedSênior","cat":"adesao","plano":"Infinite Adesão","copart":"Sem coparticipação","vig":"Mar/2026 a fev/2027","ref":false,"nota":"Adesão Qualicorp, 44 anos ou mais. Sem obstetrícia.","pdf":"assets/fff99ecdca57607e.pdf","faixas":[[44,48,1566.5],[49,53,1566.5],[54,58,1879.8],[59,999,2462.54]]},{"op":"Samoc","cat":"adesao","plano":"Adesão 400","copart":"Sem coparticipação","vig":"Dezembro/2026","ref":false,"nota":"Adesão Solutions (ANC).","pdf":"assets/e6182ed6f3cb2245.pdf","faixas":[[0,18,191.96],[19,23,259.14],[24,28,259.14],[29,33,259.14],[34,38,277.29],[39,43,324.42],[44,48,421.75],[49,53,501.88],[54,58,592.22],[59,999,923.86]]},{"op":"Samoc","cat":"adesao","plano":"Adesão 500","copart":"Sem coparticipação","vig":"Dezembro/2026","ref":false,"nota":"Adesão Solutions (ANC).","pdf":"assets/e6182ed6f3cb2245.pdf","faixas":[[0,18,184.08],[19,23,248.52],[24,28,248.52],[29,33,248.52],[34,38,265.9],[39,43,311.11],[44,48,404.44],[49,53,481.29],[54,58,567.92],[59,999,885.96]]},{"op":"SulAmérica","cat":"adesao","plano":"Direto Nacional enfermaria","copart":"Com coparticipação","vig":"Outubro/2026","ref":false,"nota":"Adesão Qualicorp, enfermaria. Abrangência nacional.","pdf":"assets/02b0ecea0b010a4c.pdf","faixas":[[0,18,287.67],[19,23,396.17],[24,28,430.33],[29,33,510.62],[34,38,557.09],[39,43,616.63],[44,48,704.63],[49,53,866.63],[54,58,1079.04],[59,999,1725.88]]},{"op":"SulAmérica","cat":"adesao","plano":"Clássico Vital enfermaria","copart":"Com coparticipação","vig":"Outubro/2026","ref":false,"nota":"Adesão Qualicorp, enfermaria. Abrangência nacional.","pdf":"assets/02b0ecea0b010a4c.pdf","faixas":[[0,18,306.67],[19,23,422.34],[24,28,458.75],[29,33,544.34],[34,38,593.88],[39,43,657.35],[44,48,751.17],[49,53,923.86],[54,58,1150.3],[59,999,1839.85]]},{"op":"SulAmérica","cat":"adesao","plano":"Clássico enfermaria","copart":"Com coparticipação","vig":"Outubro/2026","ref":false,"nota":"Adesão Qualicorp, enfermaria. Abrangência nacional.","pdf":"assets/02b0ecea0b010a4c.pdf","faixas":[[0,18,364.44],[19,23,501.91],[24,28,545.17],[29,33,646.91],[34,38,705.77],[39,43,781.22],[44,48,892.7],[49,53,1097.93],[54,58,1367.03],[59,999,2186.52]]},{"op":"Unimed","cat":"adesao","plano":"Estilo Flex enfermaria","copart":"Com coparticipação","vig":"Até jun/2027","ref":false,"nota":"Regional Fluminense, adesão Solutions. Comercialização: Baixada Fluminense (Nova Iguaçu, Belford Roxo, Mesquita, Nilópolis, São João de Meriti, Japeri, Queimados, Paracambi).","pdf":"assets/83aa32562cfc421b.jpg","faixas":[[0,18,209.96],[19,23,257.83],[24,28,306.52],[29,33,328.36],[34,38,340.95],[39,43,396.41],[44,48,513.14],[49,53,673.53],[54,58,927.21],[59,999,1253.02]]},{"op":"Unimed","cat":"adesao","plano":"Estilo Plus Flex apartamento","copart":"Com coparticipação","vig":"Até jun/2027","ref":false,"nota":"Regional Fluminense, adesão Solutions. Comercialização: Baixada Fluminense (Nova Iguaçu, Belford Roxo, Mesquita, Nilópolis, São João de Meriti, Japeri, Queimados, Paracambi).","pdf":"assets/83aa32562cfc421b.jpg","faixas":[[0,18,262.44],[19,23,322.26],[24,28,383.16],[29,33,410.41],[34,38,426.2],[39,43,495.49],[44,48,641.4],[49,53,841.93],[54,58,1158.98],[59,999,1566.24]]},{"op":"Unimed","cat":"adesao","plano":"Uni Fácil Regional enfermaria","copart":"Com coparticipação","vig":"Até jun/2027","ref":false,"nota":"Regional Fluminense, adesão Solutions. Comercialização: Baixada Fluminense (Nova Iguaçu, Belford Roxo, Mesquita, Nilópolis, São João de Meriti, Japeri, Queimados, Paracambi).","pdf":"assets/83aa32562cfc421b.jpg","faixas":[[0,18,253.61],[19,23,311.44],[24,28,370.27],[29,33,396.65],[34,38,411.86],[39,43,478.83],[44,48,619.82],[49,53,813.57],[54,58,1119.95],[59,999,1513.54]]},{"op":"Unimed","cat":"adesao","plano":"Uni Fácil Regional apartamento","copart":"Com coparticipação","vig":"Até jun/2027","ref":false,"nota":"Regional Fluminense, adesão Solutions. Comercialização: Baixada Fluminense (Nova Iguaçu, Belford Roxo, Mesquita, Nilópolis, São João de Meriti, Japeri, Queimados, Paracambi).","pdf":"assets/83aa32562cfc421b.jpg","faixas":[[0,18,317.01],[19,23,389.29],[24,28,462.83],[29,33,495.79],[34,38,514.83],[39,43,598.52],[44,48,774.79],[49,53,1016.96],[54,58,1399.91],[59,999,1891.89]]},{"op":"Unimed","cat":"adesao","plano":"Uni Fácil Estadual enfermaria","copart":"Com coparticipação","vig":"Até jun/2027","ref":false,"nota":"Regional Fluminense, adesão Solutions. Comercialização: Baixada Fluminense (Nova Iguaçu, Belford Roxo, Mesquita, Nilópolis, São João de Meriti, Japeri, Queimados, Paracambi).","pdf":"assets/83aa32562cfc421b.jpg","faixas":[[0,18,278.9],[19,23,342.49],[24,28,407.19],[29,33,436.2],[34,38,452.94],[39,43,526.55],[44,48,681.63],[49,53,894.69],[54,58,1231.64],[59,999,1664.49]]},{"op":"Unimed","cat":"adesao","plano":"Uni Fácil Estadual apartamento","copart":"Com coparticipação","vig":"Até jun/2027","ref":false,"nota":"Regional Fluminense, adesão Solutions. Comercialização: Baixada Fluminense (Nova Iguaçu, Belford Roxo, Mesquita, Nilópolis, São João de Meriti, Japeri, Queimados, Paracambi).","pdf":"assets/83aa32562cfc421b.jpg","faixas":[[0,18,348.62],[19,23,428.11],[24,28,508.98],[29,33,545.23],[34,38,566.17],[39,43,658.2],[44,48,852.04],[49,53,1118.38],[54,58,1539.52],[59,999,2080.56]]},{"op":"Unimed","cat":"adesao","plano":"Unimed Estilo AD Flex enfermaria","copart":"Com coparticipação","vig":"Set/2026 a jun/2027","ref":false,"nota":"Regional Fluminense, profissional liberal Qualicorp (Nova Iguaçu).","pdf":"assets/077089545552108f.pdf","faixas":[[0,18,209.96],[19,23,257.83],[24,28,306.53],[29,33,328.36],[34,38,340.96],[39,43,396.41],[44,48,513.14],[49,53,673.53],[54,58,927.21],[59,999,1253.02]]},{"op":"Unimed","cat":"adesao","plano":"Uni Fácil AD Regional enfermaria","copart":"Com coparticipação","vig":"Set/2026 a jun/2027","ref":false,"nota":"Regional Fluminense, profissional liberal Qualicorp (Nova Iguaçu).","pdf":"assets/077089545552108f.pdf","faixas":[[0,18,253.61],[19,23,311.44],[24,28,370.27],[29,33,396.65],[34,38,411.87],[39,43,478.83],[44,48,619.83],[49,53,813.57],[54,58,1119.95],[59,999,1513.54]]},{"op":"Unimed","cat":"adesao","plano":"Uni Fácil AD Regional apartamento","copart":"Com coparticipação","vig":"Set/2026 a jun/2027","ref":false,"nota":"Regional Fluminense, profissional liberal Qualicorp (Nova Iguaçu).","pdf":"assets/077089545552108f.pdf","faixas":[[0,18,317.01],[19,23,389.29],[24,28,462.83],[29,33,495.79],[34,38,514.83],[39,43,598.52],[44,48,774.79],[49,53,1016.96],[54,58,1399.91],[59,999,1891.89]]},{"op":"Unimed","cat":"adesao","plano":"Unimed Estilo AD Plus Flex apartamento","copart":"Com coparticipação","vig":"Set/2026 a jun/2027","ref":false,"nota":"Regional Fluminense, profissional liberal Qualicorp (Nova Iguaçu).","pdf":"assets/077089545552108f.pdf","faixas":[[0,18,262.44],[19,23,322.27],[24,28,383.16],[29,33,410.43],[34,38,426.2],[39,43,495.49],[44,48,641.4],[49,53,841.93],[54,58,1158.98],[59,999,1566.24]]},{"op":"Unimed","cat":"adesao","plano":"Uni Fácil AD Estadual enfermaria","copart":"Com coparticipação","vig":"Set/2026 a jun/2027","ref":false,"nota":"Regional Fluminense, profissional liberal Qualicorp (Nova Iguaçu).","pdf":"assets/077089545552108f.pdf","faixas":[[0,18,278.9],[19,23,342.49],[24,28,407.19],[29,33,436.2],[34,38,452.94],[39,43,526.57],[44,48,681.63],[49,53,894.69],[54,58,1231.64],[59,999,1664.49]]},{"op":"Unimed","cat":"adesao","plano":"Uni Fácil AD Estadual apartamento","copart":"Com coparticipação","vig":"Set/2026 a jun/2027","ref":false,"nota":"Regional Fluminense, profissional liberal Qualicorp (Nova Iguaçu).","pdf":"assets/077089545552108f.pdf","faixas":[[0,18,348.62],[19,23,428.11],[24,28,508.98],[29,33,545.23],[34,38,566.17],[39,43,658.21],[44,48,852.04],[49,53,1118.38],[54,58,1539.52],[59,999,2080.56]]},{"op":"Amil","cat":"empresarial","plano":"Bronze RJ copart. parcial terapias","copart":"Copart Parcial","vig":"Abril/2026","ref":true,"nota":"MEI 2 a 29 vidas. Referência.","pdf":"assets/e523e9d8a7f6839f.pdf","faixas":[[0,18,206.61],[19,23,280.58],[24,28,329.37],[29,33,329.37],[34,38,329.37],[39,43,367.91],[44,48,508.08],[49,53,606.65],[54,58,872.36],[59,999,1237.01]]},{"op":"Amil","cat":"empresarial","plano":"Bronze RJ copart. 30%","copart":"Copart 30%","vig":"Abril/2026","ref":true,"nota":"MEI 2 a 29 vidas. Referência.","pdf":"assets/e523e9d8a7f6839f.pdf","faixas":[[0,18,154.96],[19,23,210.44],[24,28,247.04],[29,33,247.04],[34,38,247.04],[39,43,275.94],[44,48,381.07],[49,53,455.0],[54,58,654.29],[59,999,927.78]]},{"op":"Amil","cat":"empresarial","plano":"Bronze RJ Mais parcial","copart":"Copart Parcial","vig":"Abril/2026","ref":true,"nota":"MEI 2 a 29 vidas. Referência.","pdf":"assets/e523e9d8a7f6839f.pdf","faixas":[[0,18,286.53],[19,23,335.24],[24,28,408.99],[29,33,490.79],[34,38,515.33],[39,43,566.86],[44,48,708.58],[49,53,779.44],[54,58,974.3],[59,999,1705.03]]},{"op":"Amil","cat":"empresarial","plano":"Bronze RJ Mais 30%","copart":"Copart 30%","vig":"Abril/2026","ref":true,"nota":"MEI 2 a 29 vidas. Referência.","pdf":"assets/e523e9d8a7f6839f.pdf","faixas":[[0,18,214.9],[19,23,251.43],[24,28,306.74],[29,33,368.09],[34,38,386.49],[39,43,425.14],[44,48,531.43],[49,53,584.57],[54,58,730.71],[59,999,1278.74]]},{"op":"Assim Saúde","cat":"empresarial","plano":"A20 QC","copart":"Copart Parcial","vig":"Sem data final no arquivo","ref":false,"nota":"MEI/ME 2 a 29 vidas. Valor da 7ª mensalidade em diante (1ª a 6ª menor).","pdf":"assets/d4c978c408d47113.pdf","faixas":[[0,18,143.45],[19,23,194.81],[24,28,214.29],[29,33,233.58],[34,38,237.08],[39,43,248.93],[44,48,352.73],[49,53,476.19],[54,58,571.43],[59,999,860.57]]},{"op":"Assim Saúde","cat":"empresarial","plano":"A30 QC","copart":"Copart Parcial","vig":"Sem data final no arquivo","ref":false,"nota":"MEI/ME 2 a 29 vidas. Valor da 7ª mensalidade em diante (1ª a 6ª menor).","pdf":"assets/d4c978c408d47113.pdf","faixas":[[0,18,160.09],[19,23,217.4],[24,28,239.14],[29,33,260.66],[34,38,264.57],[39,43,277.8],[44,48,393.64],[49,53,531.41],[54,58,637.69],[59,999,960.36]]},{"op":"Assim Saúde","cat":"empresarial","plano":"A40 QC","copart":"Copart Parcial","vig":"Sem data final no arquivo","ref":false,"nota":"MEI/ME 2 a 29 vidas. Valor da 7ª mensalidade em diante (1ª a 6ª menor).","pdf":"assets/d4c978c408d47113.pdf","faixas":[[0,18,181.58],[19,23,246.59],[24,28,271.25],[29,33,295.66],[34,38,300.09],[39,43,315.09],[44,48,446.48],[49,53,602.75],[54,58,723.3],[59,999,1089.29]]},{"op":"Assim Saúde","cat":"empresarial","plano":"A50 QC","copart":"Copart Parcial","vig":"Sem data final no arquivo","ref":false,"nota":"MEI/ME 2 a 29 vidas. Valor da 7ª mensalidade em diante (1ª a 6ª menor).","pdf":"assets/d4c978c408d47113.pdf","faixas":[[0,18,225.54],[19,23,306.28],[24,28,336.91],[29,33,367.23],[34,38,372.74],[39,43,391.38],[44,48,554.59],[49,53,748.7],[54,58,898.44],[59,999,1353.05]]},{"op":"Assim Saúde","cat":"empresarial","plano":"A50 QP","copart":"Copart Parcial","vig":"Sem data final no arquivo","ref":false,"nota":"MEI/ME 2 a 29 vidas. Valor da 7ª mensalidade em diante (1ª a 6ª menor).","pdf":"assets/d4c978c408d47113.pdf","faixas":[[0,18,248.09],[19,23,336.91],[24,28,370.6],[29,33,403.95],[34,38,410.01],[39,43,430.51],[44,48,610.03],[49,53,823.54],[54,58,988.25],[59,999,1488.3]]},{"op":"Assim Saúde","cat":"empresarial","plano":"A60 QC","copart":"Copart Parcial","vig":"Sem data final no arquivo","ref":false,"nota":"MEI/ME 2 a 29 vidas. Valor da 7ª mensalidade em diante (1ª a 6ª menor).","pdf":"assets/d4c978c408d47113.pdf","faixas":[[0,18,250.74],[19,23,340.5],[24,28,374.55],[29,33,408.26],[34,38,414.38],[39,43,435.1],[44,48,616.54],[49,53,832.33],[54,58,998.8],[59,999,1504.19]]},{"op":"Assim Saúde","cat":"empresarial","plano":"A60 QP","copart":"Copart Parcial","vig":"Sem data final no arquivo","ref":false,"nota":"MEI/ME 2 a 29 vidas. Valor da 7ª mensalidade em diante (1ª a 6ª menor).","pdf":"assets/d4c978c408d47113.pdf","faixas":[[0,18,275.81],[19,23,374.55],[24,28,412.01],[29,33,449.09],[34,38,455.83],[39,43,478.62],[44,48,678.2],[49,53,915.57],[54,58,1098.68],[59,999,1654.61]]},{"op":"Assim Saúde","cat":"empresarial","plano":"A80 QP","copart":"Copart Parcial","vig":"Sem data final no arquivo","ref":false,"nota":"MEI/ME 2 a 29 vidas. Valor da 7ª mensalidade em diante (1ª a 6ª menor).","pdf":"assets/d4c978c408d47113.pdf","faixas":[[0,18,414.0],[19,23,562.21],[24,28,618.43],[29,33,674.09],[34,38,684.2],[39,43,718.41],[44,48,1017.99],[49,53,1374.29],[54,58,1649.15],[59,999,2483.62]]},{"op":"Assim Saúde","cat":"empresarial","plano":"A20 QC","copart":"Copart Total","vig":"Sem data final no arquivo","ref":false,"nota":"MEI/ME 2 a 29 vidas. Valor da 7ª mensalidade em diante (1ª a 6ª menor).","pdf":"assets/d4c978c408d47113.pdf","faixas":[[0,18,131.97],[19,23,179.22],[24,28,197.14],[29,33,214.88],[34,38,218.1],[39,43,229.01],[44,48,324.51],[49,53,438.09],[54,58,525.71],[59,999,791.72]]},{"op":"Assim Saúde","cat":"empresarial","plano":"A30 QC","copart":"Copart Total","vig":"Sem data final no arquivo","ref":false,"nota":"MEI/ME 2 a 29 vidas. Valor da 7ª mensalidade em diante (1ª a 6ª menor).","pdf":"assets/d4c978c408d47113.pdf","faixas":[[0,18,147.28],[19,23,200.01],[24,28,220.01],[29,33,239.81],[34,38,243.41],[39,43,255.58],[44,48,362.16],[49,53,488.92],[54,58,586.7],[59,999,883.57]]},{"op":"Assim Saúde","cat":"empresarial","plano":"A40 QC","copart":"Copart Total","vig":"Sem data final no arquivo","ref":false,"nota":"MEI/ME 2 a 29 vidas. Valor da 7ª mensalidade em diante (1ª a 6ª menor).","pdf":"assets/d4c978c408d47113.pdf","faixas":[[0,18,167.04],[19,23,226.84],[24,28,249.52],[29,33,271.98],[34,38,276.06],[39,43,289.86],[44,48,410.73],[49,53,554.49],[54,58,665.39],[59,999,1002.08]]},{"op":"Assim Saúde","cat":"empresarial","plano":"A50 QC","copart":"Copart Total","vig":"Sem data final no arquivo","ref":false,"nota":"MEI/ME 2 a 29 vidas. Valor da 7ª mensalidade em diante (1ª a 6ª menor).","pdf":"assets/d4c978c408d47113.pdf","faixas":[[0,18,207.5],[19,23,281.79],[24,28,309.97],[29,33,337.87],[34,38,342.94],[39,43,360.09],[44,48,510.25],[49,53,688.84],[54,58,826.61],[59,999,1244.87]]},{"op":"Assim Saúde","cat":"empresarial","plano":"A50 QP","copart":"Copart Total","vig":"Sem data final no arquivo","ref":false,"nota":"MEI/ME 2 a 29 vidas. Valor da 7ª mensalidade em diante (1ª a 6ª menor).","pdf":"assets/d4c978c408d47113.pdf","faixas":[[0,18,228.25],[19,23,309.96],[24,28,340.96],[29,33,371.65],[34,38,377.22],[39,43,396.08],[44,48,561.25],[49,53,757.69],[54,58,909.23],[59,999,1369.3]]},{"op":"Assim Saúde","cat":"empresarial","plano":"A60 QC","copart":"Copart Total","vig":"Sem data final no arquivo","ref":false,"nota":"MEI/ME 2 a 29 vidas. Valor da 7ª mensalidade em diante (1ª a 6ª menor).","pdf":"assets/d4c978c408d47113.pdf","faixas":[[0,18,230.69],[19,23,313.28],[24,28,344.61],[29,33,375.62],[34,38,381.25],[39,43,400.31],[44,48,567.24],[49,53,765.77],[54,58,918.92],[59,999,1383.89]]},{"op":"Assim Saúde","cat":"empresarial","plano":"A60 QP","copart":"Copart Total","vig":"Sem data final no arquivo","ref":false,"nota":"MEI/ME 2 a 29 vidas. Valor da 7ª mensalidade em diante (1ª a 6ª menor).","pdf":"assets/d4c978c408d47113.pdf","faixas":[[0,18,253.75],[19,23,344.59],[24,28,379.05],[29,33,413.16],[34,38,419.36],[39,43,440.33],[44,48,623.95],[49,53,842.33],[54,58,1010.8],[59,999,1522.26]]},{"op":"Assim Saúde","cat":"empresarial","plano":"A80 QP","copart":"Copart Total","vig":"Sem data final no arquivo","ref":false,"nota":"MEI/ME 2 a 29 vidas. Valor da 7ª mensalidade em diante (1ª a 6ª menor).","pdf":"assets/d4c978c408d47113.pdf","faixas":[[0,18,380.88],[19,23,517.24],[24,28,568.96],[29,33,620.17],[34,38,629.47],[39,43,660.94],[44,48,936.55],[49,53,1264.34],[54,58,1517.21],[59,999,2284.92]]},{"op":"Leve Saúde","cat":"empresarial","plano":"Top 200 QC","copart":"Sem coparticipação","vig":"Sem data final no arquivo","ref":false,"nota":"Top 200 empresarial, com obstetrícia. Abrangência: Rio, Baixada, Niterói e São Gonçalo.","pdf":"assets/18264f46dfebf623.pdf","faixas":[[0,18,188.08],[19,23,215.72],[24,28,237.3],[29,33,258.65],[34,38,260.46],[39,43,273.49],[44,48,397.37],[49,53,464.93],[54,58,557.91],[59,999,839.1]]},{"op":"Leve Saúde","cat":"empresarial","plano":"Top 200 QP","copart":"Sem coparticipação","vig":"Sem data final no arquivo","ref":false,"nota":"Top 200 empresarial, com obstetrícia. Abrangência: Rio, Baixada, Niterói e São Gonçalo.","pdf":"assets/18264f46dfebf623.pdf","faixas":[[0,18,235.22],[19,23,269.56],[24,28,296.52],[29,33,323.21],[34,38,325.47],[39,43,341.74],[44,48,496.55],[49,53,580.96],[54,58,697.16],[59,999,1047.83]]},{"op":"Leve Saúde","cat":"empresarial","plano":"Top 200 QC","copart":"Com coparticipação","vig":"Sem data final no arquivo","ref":false,"nota":"Top 200 empresarial, com obstetrícia. Abrangência: Rio, Baixada, Niterói e São Gonçalo.","pdf":"assets/18264f46dfebf623.pdf","faixas":[[0,18,165.0],[19,23,188.76],[24,28,207.64],[29,33,226.32],[34,38,227.91],[39,43,239.3],[44,48,347.71],[49,53,406.82],[54,58,488.18],[59,999,731.79]]},{"op":"Leve Saúde","cat":"empresarial","plano":"Top 200 QP","copart":"Com coparticipação","vig":"Sem data final no arquivo","ref":false,"nota":"Top 200 empresarial, com obstetrícia. Abrangência: Rio, Baixada, Niterói e São Gonçalo.","pdf":"assets/18264f46dfebf623.pdf","faixas":[[0,18,198.01],[19,23,226.52],[24,28,249.17],[29,33,271.59],[34,38,273.5],[39,43,287.17],[44,48,417.26],[49,53,488.19],[54,58,585.83],[59,999,877.58]]},{"op":"Samoc","cat":"empresarial","plano":"Produto 400 Empresarial","copart":"Sem coparticipação","vig":"01/01/2025","ref":true,"nota":"2 a 99 vidas. Sem data final no arquivo; confirmar valor atual.","pdf":"assets/1c190aeafe094b20.pdf","faixas":[[0,18,157.5],[19,23,174.83],[24,28,174.83],[29,33,174.83],[34,38,209.79],[39,43,225.53],[44,48,340.55],[49,53,367.78],[54,58,419.28],[59,999,733.73]]},{"op":"Hapvida","cat":"empresarial","plano":"Smart 300 enfermaria","copart":"Copart Parcial","vig":"Novembro/2026","ref":false,"nota":"MEI 2 a 29 vidas, enfermaria.","pdf":null,"faixas":[[0,18,184.77],[19,23,249.4],[24,28,294.74],[29,33,307.95],[34,38,318.23],[39,43,350.06],[44,48,455.07],[49,53,591.59],[54,58,769.07],[59,999,1108.46]]},{"op":"Hapvida","cat":"empresarial","plano":"Smart 500 enfermaria","copart":"Copart Parcial","vig":"Novembro/2026","ref":false,"nota":"MEI 2 a 29 vidas, enfermaria.","pdf":null,"faixas":[[0,18,244.59],[19,23,330.15],[24,28,390.17],[29,33,407.66],[34,38,421.29],[39,43,463.41],[44,48,602.43],[49,53,783.16],[54,58,1018.11],[59,999,1467.4]]},{"op":"Hapvida","cat":"empresarial","plano":"Smart Prime enfermaria","copart":"Copart Parcial","vig":"Novembro/2026","ref":false,"nota":"MEI 2 a 29 vidas, enfermaria.","pdf":null,"faixas":[[0,18,246.37],[19,23,288.25],[24,28,351.66],[29,33,422.0],[34,38,443.1],[39,43,487.41],[44,48,609.27],[49,53,736.67],[54,58,921.43],[59,999,1466.0]]},{"op":"SulAmérica","cat":"empresarial","plano":"Direto Nacional enfermaria","copart":"Sem coparticipação","vig":"Outubro/2026","ref":false,"nota":"MEI 3 a 4 vidas, enfermaria.","pdf":"assets/a30d51882bf2ccc8.pdf","faixas":[[0,18,363.01],[19,23,453.76],[24,28,562.65],[29,33,624.56],[34,38,668.27],[39,43,775.2],[44,48,926.68],[49,53,1086.07],[54,58,1292.97],[59,999,2178.02]]},{"op":"SulAmérica","cat":"empresarial","plano":"Clássico Vital enfermaria","copart":"Sem coparticipação","vig":"Outubro/2026","ref":false,"nota":"MEI 3 a 4 vidas, enfermaria.","pdf":"assets/a30d51882bf2ccc8.pdf","faixas":[[0,18,386.99],[19,23,483.72],[24,28,599.81],[29,33,665.8],[34,38,712.41],[39,43,826.39],[44,48,987.87],[49,53,1157.79],[54,58,1378.34],[59,999,2321.82]]},{"op":"SulAmérica","cat":"empresarial","plano":"Clássico 100 enfermaria","copart":"Sem coparticipação","vig":"Outubro/2026","ref":false,"nota":"MEI 3 a 4 vidas, enfermaria.","pdf":"assets/a30d51882bf2ccc8.pdf","faixas":[[0,18,429.99],[19,23,537.48],[24,28,666.47],[29,33,739.78],[34,38,791.57],[39,43,918.22],[44,48,1097.64],[49,53,1286.44],[54,58,1531.5],[59,999,2579.82]]}],"tabelas":[{"titulo":"Tabela Amil Coparticipação Parcial","vig":"Copart Parcial · reajuste anual fevereiro/2027","pdf":"assets/f5d6b84d9531b3e7.pdf"},{"titulo":"Tabela Assim Saúde Adesão Qualicorp","vig":"Vigente: julho/2026 a junho/2027 · atualizada 13/12/2026","pdf":"assets/022f01983a136192.pdf"},{"titulo":"Tabela Assim Saúde MEI/ME","vig":"MEI/ME 02 a 29 vidas · sem data final no arquivo","pdf":"assets/d4c978c408d47113.pdf"},{"titulo":"Tabela Leve Saúde Top 200","vig":"Sem coparticipação · sem data final no arquivo","pdf":"assets/18264f46dfebf623.pdf"},{"titulo":"Tabela Samoc 2025-26","vig":"Sem coparticipação · vigência em 01/01/2025","pdf":"assets/1c190aeafe094b20.pdf"},{"titulo":"Tabela Unimed Regional Fluminense","vig":"Válida até junho/2027 · reajuste julho/2027","pdf":"assets/83aa32562cfc421b.jpg"},{"titulo":"Tabela Unimed Profissional Liberal Qualicorp","vig":"Vigente: setembro/2026 a junho/2027 · atualizada 12/12/2026","pdf":"assets/077089545552108f.pdf"},{"titulo":"Tabela Cemeru Adesão","vig":"Vigência vencida: junho a setembro/2025","pdf":"assets/2e5ca5e6096c440f.pdf"},{"titulo":"Tabela Hapvida Smart Rio Individual","vig":"Promocional vencida: contratos 01/04 a 30/06/2026","pdf":null},{"titulo":"Tabela Klini Saúde Qualicorp","vig":"Vigente: julho/2026 a junho/2027 · atualizada 12/12/2026","pdf":"assets/e48a4acd624cf105.pdf"},{"titulo":"Tabela MedSênior Pessoa Física","vig":"Vigência vencida: 01/02 a 28/02/2026","pdf":"assets/b605cf5500cf2696.pdf"},{"titulo":"Tabela SulAmérica Qualicorp","vig":"Vigência vencida: julho/2025 a junho/2026","pdf":"assets/addbf0eba4c297ad.pdf"},{"titulo":"Hapvida Individual Smart Rio (simulador)","vig":"Individual","pdf":null},{"titulo":"Leve Saúde Individual (simulador)","vig":"Individual","pdf":"assets/e10c8e5979a5bec4.pdf"},{"titulo":"MedSênior Individual (simulador)","vig":"Individual","pdf":"assets/e10c8e5979a5bec4.pdf"},{"titulo":"Samoc Individual (simulador)","vig":"Individual","pdf":"assets/e10c8e5979a5bec4.pdf"},{"titulo":"Amil Adesão Supermed (simulador)","vig":"Adesão Supermed","pdf":"assets/3d647c136b2d60a1.pdf"},{"titulo":"Cemeru Adesão Plural (simulador)","vig":"Adesão Plural","pdf":"assets/1479a2c51e8fc56a.pdf"},{"titulo":"Hapvida Adesão Qualicorp (simulador)","vig":"Adesão Qualicorp","pdf":null},{"titulo":"Klini Saúde Adesão Qualicorp (simulador)","vig":"Histórico do simulador","pdf":"assets/02b0ecea0b010a4c.pdf"},{"titulo":"Tabela MedSênior Adesão Qualicorp","vig":"Vigente: março/2026 a fevereiro/2027 · atualizada 12/12/2026","pdf":"assets/fff99ecdca57607e.pdf"},{"titulo":"Samoc Adesão Solutions (simulador)","vig":"Adesão Solutions","pdf":"assets/e6182ed6f3cb2245.pdf"},{"titulo":"SulAmérica Adesão Qualicorp (simulador)","vig":"Adesão Qualicorp","pdf":"assets/02b0ecea0b010a4c.pdf"},{"titulo":"Unimed Regional Fluminense Adesão Solutions (simulador)","vig":"Adesão Solutions","pdf":"assets/e6182ed6f3cb2245.pdf"},{"titulo":"Amil MEI (simulador)","vig":"MEI","pdf":"assets/e523e9d8a7f6839f.pdf"},{"titulo":"Assim Saúde MEI (simulador)","vig":"MEI","pdf":"assets/a30d51882bf2ccc8.pdf"},{"titulo":"Hapvida MEI (simulador)","vig":"MEI","pdf":null},{"titulo":"SulAmérica MEI (simulador)","vig":"MEI","pdf":"assets/a30d51882bf2ccc8.pdf"},{"titulo":"Tabela Bradesco Saúde","vig":"Tabela após a cotação","pdf":null},{"titulo":"Tabela Prevent Senior","vig":"Tabela após a cotação","pdf":null},{"titulo":"Tabela Porto Seguro","vig":"Tabela após a cotação","pdf":null}]};
@@ -270,7 +440,17 @@ var REGIOES = ["Baixada Fluminense","Zona Oeste","Zona Sudoeste (Barra/Recreio)"
    Lista completa de prestadores em assets/9880d2ef46480cfa.js, carregada sob demanda. */
 var MAPA_REDE = {"Amil|Bronze RJ": {"sim": "BRONZE RJ", "chave": "BRONZE RJ", "total": 40, "h": 28, "c": 9, "l": 3, "nota": ""}, "Amil|Prata RJ": {"sim": "PRATA RJ / PRATA", "chave": "PRATA RJ", "total": 235, "h": 95, "c": 32, "l": 108, "nota": ""}, "Amil|Ouro": {"sim": "OURO", "chave": "OURO", "total": 261, "h": 108, "c": 38, "l": 115, "nota": ""}, "Amil|Platinum R1": {"sim": "PLATINUM R1 / PLATINUM R2", "chave": "PLATINUM R1", "total": 271, "h": 116, "c": 39, "l": 116, "nota": ""}, "Amil|Platinum R2": {"sim": "PLATINUM R1 / PLATINUM R2", "chave": "PLATINUM R2", "total": 271, "h": 116, "c": 39, "l": 116, "nota": ""}, "Assim Saúde|A50 Individual": {"sim": "A50", "chave": "A50", "total": 66, "h": 66, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Assim Saúde|A60 Individual": {"sim": "A60", "chave": "A60", "total": 71, "h": 71, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Leve Saúde|Top 100": {"sim": "LEVE TOP 100", "chave": "TOP 100", "total": 10, "h": 8, "c": 0, "l": 2, "nota": ""}, "Leve Saúde|Top 200": {"sim": "LEVE TOP 200 / LEVE TOP 200 - EMPRESARIAL", "chave": "TOP 200", "total": 24, "h": 17, "c": 1, "l": 6, "nota": ""}, "Leve Saúde|Leve Fácil": {"sim": "LEVE FÁCIL", "chave": "FACIL", "total": 17, "h": 11, "c": 1, "l": 5, "nota": ""}, "Samoc|Produto 400": {"sim": "SAMOC 400 / SAMOC 500 / EMPRESARIAL 400", "chave": "SAMOC 400", "total": 44, "h": 44, "c": 0, "l": 0, "nota": ""}, "Samoc|Produto 500": {"sim": "SAMOC 400 / SAMOC 500 / EMPRESARIAL 400", "chave": "SAMOC 500", "total": 44, "h": 44, "c": 0, "l": 0, "nota": ""}, "Hapvida|Smart Rio enfermaria": {"sim": "SMART RIO", "chave": "SMART RIO", "total": 44, "h": 44, "c": 0, "l": 0, "nota": ""}, "MedSênior|RJ1 enfermaria": {"sim": "MEDSÊNIOR RJ1", "chave": "MEDSENIOR RJ1", "total": 31, "h": 26, "c": 0, "l": 5, "nota": "Rede do simulador individual; confirmar na adesão."}, "MedSênior|RJ2 apartamento": {"sim": "MEDSÊNIOR RJ2", "chave": "MEDSENIOR RJ2", "total": 35, "h": 30, "c": 0, "l": 5, "nota": "Rede do simulador individual; confirmar na adesão."}, "MedSênior|Black apartamento": {"sim": "MEDSÊNIOR BLACK 5", "chave": "MEDSENIOR BLACK 5", "total": 47, "h": 41, "c": 0, "l": 6, "nota": "Rede do simulador individual; confirmar na adesão."}, "MedSênior|Infinite apartamento": {"sim": "MEDSÊNIOR INFINITE", "chave": "MEDSENIOR INFINITE", "total": 50, "h": 44, "c": 0, "l": 6, "nota": "Rede do simulador individual; confirmar na adesão."}, "Amil|Bronze RJ Mais": {"sim": "BRONZE RJ MAIS", "chave": "BRONZE RJ MAIS", "total": 162, "h": 71, "c": 28, "l": 63, "nota": ""}, "Assim Saúde|A5": {"sim": "A5 AMBULATORIAL", "chave": "A5 AMBULATORIAL", "total": 56, "h": 46, "c": 9, "l": 1, "nota": "Rede do simulador PME; confirmar na adesão."}, "Assim Saúde|A20": {"sim": "A20", "chave": "A20", "total": 16, "h": 16, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Assim Saúde|A40": {"sim": "A40", "chave": "A40", "total": 36, "h": 36, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Assim Saúde|A50": {"sim": "A50", "chave": "A50", "total": 66, "h": 66, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Assim Saúde|A60": {"sim": "A60", "chave": "A60", "total": 71, "h": 71, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Cemeru|Ouro enfermaria": {"sim": "OURO", "chave": "OURO", "total": 15, "h": 14, "c": 0, "l": 1, "nota": ""}, "Cemeru|Ouro Plus enfermaria": {"sim": "OURO PLUS", "chave": "OURO PLUS", "total": 132, "h": 56, "c": 54, "l": 22, "nota": ""}, "Cemeru|Diamante enfermaria": {"sim": "DIAMANTE", "chave": "DIAMANTE", "total": 106, "h": 35, "c": 54, "l": 17, "nota": ""}, "Cemeru|Fit enfermaria": {"sem": "Plano Fit não veio na rede do simulador (só Ouro, Ouro Plus e Diamante) e a origem/tabela do Fit ainda está para confirmar. Conferir na cotação; não associar à rede do Ouro."}, "Klini Saúde|Klini 200 AD QC": {"sim": "KLINI REDE CASA HOSPITALAR", "chave": "KLINI REDE CASA HOSPITALAR", "total": 9, "h": 9, "c": 0, "l": 0, "nota": "Correspondência a confirmar: simulador PME Rede Casa Hospitalar."}, "Klini Saúde|Klini 200 AD QP": {"sim": "KLINI REDE CASA HOSPITALAR", "chave": "KLINI REDE CASA HOSPITALAR", "total": 9, "h": 9, "c": 0, "l": 0, "nota": "Correspondência a confirmar: simulador PME Rede Casa Hospitalar."}, "Klini Saúde|Klini 400 AD QC": {"sim": "KLINI 400", "chave": "KLINI 400", "total": 32, "h": 29, "c": 3, "l": 0, "nota": "Rede do simulador PME com copart.; confirmar na adesão."}, "Klini Saúde|Klini 400 AD QP": {"sim": "KLINI 400", "chave": "KLINI 400", "total": 32, "h": 29, "c": 3, "l": 0, "nota": "Rede do simulador PME com copart.; confirmar na adesão."}, "Klini Saúde|Klini 600 AD QC": {"sim": "KLINI 600", "chave": "KLINI 600", "total": 42, "h": 38, "c": 4, "l": 0, "nota": "Rede do simulador PME com copart.; confirmar na adesão."}, "Klini Saúde|Klini 600 AD QP": {"sim": "KLINI 600", "chave": "KLINI 600", "total": 42, "h": 38, "c": 4, "l": 0, "nota": "Rede do simulador PME com copart.; confirmar na adesão."}, "Hapvida|Smart 300 enfermaria": {"sim": "SMART 300", "chave": "SMART 300", "total": 55, "h": 48, "c": 0, "l": 7, "nota": "Rede do simulador PME; confirmar na adesão."}, "Hapvida|Smart 400 enfermaria": {"sem": "Smart 400 não foi encontrado no simulador em nenhum alias conferido (há Smart 300, 500 e Prime). Conferir na cotação; não substituir pela rede do Smart 300/500."}, "Hapvida|Smart 500 enfermaria": {"sim": "SMART 500", "chave": "SMART 500", "total": 125, "h": 96, "c": 0, "l": 29, "nota": "Rede do simulador PME; confirmar na adesão."}, "MedSênior|MedSênior Adesão Enf RJ": {"sim": "MEDSÊNIOR RJ1", "chave": "MEDSENIOR RJ1", "total": 31, "h": 26, "c": 0, "l": 5, "nota": "Rede do simulador individual; confirmar na adesão."}, "MedSênior|MedSênior Adesão Apt RJ": {"sim": "MEDSÊNIOR RJ2", "chave": "MEDSENIOR RJ2", "total": 35, "h": 30, "c": 0, "l": 5, "nota": "Rede do simulador individual; confirmar na adesão."}, "MedSênior|Black Adesão 5": {"sim": "MEDSÊNIOR BLACK 5", "chave": "MEDSENIOR BLACK 5", "total": 47, "h": 41, "c": 0, "l": 6, "nota": "Rede do simulador individual; confirmar na adesão."}, "MedSênior|Infinite Adesão": {"sim": "MEDSÊNIOR INFINITE", "chave": "MEDSENIOR INFINITE", "total": 50, "h": 44, "c": 0, "l": 6, "nota": "Rede do simulador individual; confirmar na adesão."}, "Samoc|Adesão 400": {"sim": "SAMOC 400 / SAMOC 500 / EMPRESARIAL 400", "chave": "SAMOC 400", "total": 44, "h": 44, "c": 0, "l": 0, "nota": ""}, "Samoc|Adesão 500": {"sim": "SAMOC 400 / SAMOC 500 / EMPRESARIAL 400", "chave": "SAMOC 500", "total": 44, "h": 44, "c": 0, "l": 0, "nota": ""}, "SulAmérica|Direto Nacional enfermaria": {"sim": "DIRETO NACIONAL", "chave": "DIRETO NACIONAL", "total": 247, "h": 94, "c": 2, "l": 151, "nota": "Rede do simulador PME; confirmar na adesão."}, "SulAmérica|Clássico Vital enfermaria": {"sim": "CLÁSSICO VITAL", "chave": "CLASSICO VITAL", "total": 357, "h": 144, "c": 2, "l": 211, "nota": "Rede do simulador PME; confirmar na adesão."}, "SulAmérica|Clássico enfermaria": {"sim": "CLÁSSICO", "chave": "CLASSICO", "total": 136, "h": 136, "c": 0, "l": 0, "nota": "Rede do simulador PME Flex hospitalar (só hospitais listados); confirmar na adesão."}, "Unimed|Estilo Flex enfermaria": {"sim": "UNIMED ESTILO FLEX", "chave": "ESTILO FLEX", "total": 49, "h": 6, "c": 29, "l": 14, "nota": "Unimed Regional Fluminense (Solutions). Mesma rede listada para o Estilo Plus Flex."}, "Unimed|Estilo Plus Flex apartamento": {"sim": "UNIMED ESTILO PLUS FLEX", "chave": "ESTILO PLUS FLEX", "total": 49, "h": 6, "c": 29, "l": 14, "nota": "Unimed Regional Fluminense (Solutions). Mesma rede listada para o Estilo Flex."}, "Unimed|Uni Fácil Regional enfermaria": {"sim": "UNI FÁCIL REGIONAL", "chave": "UNI FACIL REGIONAL", "total": 150, "h": 9, "c": 91, "l": 50, "nota": "Unimed Regional Fluminense (Solutions). Mesma rede listada para o Uni Fácil Estadual; enfermaria e apartamento compartilham a rede do simulador."}, "Unimed|Uni Fácil Regional apartamento": {"sim": "UNI FÁCIL REGIONAL", "chave": "UNI FACIL REGIONAL", "total": 150, "h": 9, "c": 91, "l": 50, "nota": "Unimed Regional Fluminense (Solutions). Mesma rede listada para o Uni Fácil Estadual; enfermaria e apartamento compartilham a rede do simulador."}, "Unimed|Uni Fácil Estadual enfermaria": {"sim": "UNI FÁCIL ESTADUAL", "chave": "UNI FACIL ESTADUAL", "total": 150, "h": 9, "c": 91, "l": 50, "nota": "Unimed Regional Fluminense (Solutions). Mesma rede listada para o Uni Fácil Regional; enfermaria e apartamento compartilham a rede do simulador."}, "Unimed|Uni Fácil Estadual apartamento": {"sim": "UNI FÁCIL ESTADUAL", "chave": "UNI FACIL ESTADUAL", "total": 150, "h": 9, "c": 91, "l": 50, "nota": "Unimed Regional Fluminense (Solutions). Mesma rede listada para o Uni Fácil Regional; enfermaria e apartamento compartilham a rede do simulador."}, "Unimed|Unimed Estilo AD Flex enfermaria": {"sim": "UNIMED ESTILO AD FLEX", "chave": "ESTILO AD FLEX", "total": 14, "h": 6, "c": 0, "l": 8, "nota": "Unimed Regional Fluminense (Qualicorp). Simulador lista hospitais e laboratórios; sem clínicas nesta rede."}, "Unimed|Uni Fácil AD Regional enfermaria": {"sim": "UNI FÁCIL AD REGIONAL", "chave": "UNI FACIL AD REGIONAL", "total": 42, "h": 9, "c": 0, "l": 33, "nota": "Unimed Regional Fluminense (Qualicorp). Rede acumulada: Estilo AD Flex + prestadores adicionais do Uni Fácil AD Regional. Sem clínicas listadas."}, "Unimed|Uni Fácil AD Regional apartamento": {"sim": "UNI FÁCIL AD REGIONAL", "chave": "UNI FACIL AD REGIONAL", "total": 42, "h": 9, "c": 0, "l": 33, "nota": "Unimed Regional Fluminense (Qualicorp). Rede acumulada: Estilo AD Flex + prestadores adicionais do Uni Fácil AD Regional. Sem clínicas listadas."}, "Unimed|Unimed Estilo AD Plus Flex apartamento": {"sim": "UNIMED ESTILO AD PLUS FLEX", "chave": "ESTILO AD PLUS FLEX", "total": 42, "h": 9, "c": 0, "l": 33, "nota": "Unimed Regional Fluminense (Qualicorp). Simulador indica (+ Uni Fácil AD Regional), sem prestadores adicionais listados. Sem clínicas listadas."}, "Unimed|Uni Fácil AD Estadual enfermaria": {"sim": "UNI FÁCIL AD ESTADUAL", "chave": "UNI FACIL AD ESTADUAL", "total": 42, "h": 9, "c": 0, "l": 33, "nota": "Unimed Regional Fluminense (Qualicorp). Simulador indica (+ Estilo AD Plus Flex), sem prestadores adicionais listados. Sem clínicas listadas."}, "Unimed|Uni Fácil AD Estadual apartamento": {"sim": "UNI FÁCIL AD ESTADUAL", "chave": "UNI FACIL AD ESTADUAL", "total": 42, "h": 9, "c": 0, "l": 33, "nota": "Unimed Regional Fluminense (Qualicorp). Simulador indica (+ Estilo AD Plus Flex), sem prestadores adicionais listados. Sem clínicas listadas."}, "Amil|Bronze RJ copart. parcial terapias": {"sim": "BRONZE RJ", "chave": "BRONZE RJ", "total": 40, "h": 28, "c": 9, "l": 3, "nota": ""}, "Amil|Bronze RJ copart. 30%": {"sim": "BRONZE RJ", "chave": "BRONZE RJ", "total": 40, "h": 28, "c": 9, "l": 3, "nota": ""}, "Amil|Bronze RJ Mais parcial": {"sim": "BRONZE RJ MAIS", "chave": "BRONZE RJ MAIS", "total": 162, "h": 71, "c": 28, "l": 63, "nota": ""}, "Amil|Bronze RJ Mais 30%": {"sim": "BRONZE RJ MAIS", "chave": "BRONZE RJ MAIS", "total": 162, "h": 71, "c": 28, "l": 63, "nota": ""}, "Assim Saúde|A20 QC": {"sim": "A20", "chave": "A20", "total": 16, "h": 16, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Assim Saúde|A30 QC": {"sim": "A30", "chave": "A30", "total": 22, "h": 22, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Assim Saúde|A40 QC": {"sim": "A40", "chave": "A40", "total": 36, "h": 36, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Assim Saúde|A50 QC": {"sim": "A50", "chave": "A50", "total": 66, "h": 66, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Assim Saúde|A50 QP": {"sim": "A50", "chave": "A50", "total": 66, "h": 66, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Assim Saúde|A60 QC": {"sim": "A60", "chave": "A60", "total": 71, "h": 71, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Assim Saúde|A60 QP": {"sim": "A60", "chave": "A60", "total": 71, "h": 71, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Assim Saúde|A80 QP": {"sim": "A80", "chave": "A80", "total": 80, "h": 80, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Leve Saúde|Top 200 QC": {"sim": "LEVE TOP 200 / LEVE TOP 200 - EMPRESARIAL", "chave": "TOP 200", "total": 24, "h": 17, "c": 1, "l": 6, "nota": ""}, "Leve Saúde|Top 200 QP": {"sim": "LEVE TOP 200 / LEVE TOP 200 - EMPRESARIAL", "chave": "TOP 200", "total": 24, "h": 17, "c": 1, "l": 6, "nota": ""}, "Samoc|Produto 400 Empresarial": {"sim": "SAMOC 400 / SAMOC 500 / EMPRESARIAL 400", "chave": "SAMOC 400", "total": 44, "h": 44, "c": 0, "l": 0, "nota": ""}, "Hapvida|Smart Prime enfermaria": {"sim": "SMART PRIME", "chave": "SMART PRIME", "total": 168, "h": 139, "c": 0, "l": 29, "nota": ""}, "SulAmérica|Clássico 100 enfermaria": {"sim": "CLÁSSICO 100", "chave": "CLASSICO 100", "total": 383, "h": 147, "c": 2, "l": 234, "nota": ""}};
 var RESUMO_REDE = {"Amil": {"planos": 12, "prestadores": 686}, "Assim Saúde": {"planos": 7, "prestadores": 136}, "Bradesco Saúde": {"planos": 9, "prestadores": 1548}, "Cemeru": {"planos": 3, "prestadores": 188}, "Hapvida": {"planos": 7, "prestadores": 219}, "Klini Saúde": {"planos": 4, "prestadores": 235}, "Leve Saúde": {"planos": 7, "prestadores": 50}, "MedSênior": {"planos": 8, "prestadores": 59}, "Porto Seguro": {"planos": 23, "prestadores": 427}, "Prevent Senior": {"planos": 1, "prestadores": 59}, "Samoc": {"planos": 1, "prestadores": 44}, "SulAmérica": {"planos": 8, "prestadores": 406}, "Unimed": {"planos": 4, "prestadores": 160}};
-var estado = {cat:"individual", idades:[38], ops:{}, cop:"", ord:"menor", regiaoRede:"", tipoRede:"", buscaRede:"", redeCarregada:false, redeCarregando:false, redeAbertas:{"Amil":true}, redeDestaque:""};
+var FAIXAS = [
+  {rotulo:"0 a 18 anos", idade:18}, {rotulo:"19 a 23 anos", idade:23},
+  {rotulo:"24 a 28 anos", idade:28}, {rotulo:"29 a 33 anos", idade:33},
+  {rotulo:"34 a 38 anos", idade:38}, {rotulo:"39 a 43 anos", idade:43},
+  {rotulo:"44 a 48 anos", idade:48}, {rotulo:"49 a 53 anos", idade:53},
+  {rotulo:"54 a 58 anos", idade:58}, {rotulo:"59 anos ou mais", idade:59}
+];
+var estado = {cat:"individual", faixas:[4], ops:{}, cop:"", ord:"menor",
+  regiaoRede:"", tipoRede:"", buscaRede:"", redeCarregada:false, redeCarregando:false,
+  redeAbertas:{}, redeDestaque:"", incluirRede:false, temDependentes:false,
+  dependentesGuardados:[], envioIdx:0};
 OPERADORAS.forEach(function(o){ estado.ops[o.nome] = true; });
 
 function $(id){ return document.getElementById(id); }
@@ -291,27 +471,74 @@ function faixaDe(plano, idade){
 function rotuloFaixa(f){ return f[1]>=999 ? f[0]+" anos ou mais" : f[0]+" a "+f[1]+" anos"; }
 function rotuloPessoa(i){ return i===0 ? "Titular" : "Dependente "+i; }
 function catNome(){ return {individual:"Individual",adesao:"Coletivo por adesão",empresarial:"Empresarial / MEI"}[estado.cat]; }
+function idades(){ return estado.faixas.map(function(i){ return FAIXAS[i].idade; }); }
+function vidasTexto(){
+  return estado.faixas.map(function(f,i){
+    return rotuloPessoa(i).toLowerCase()+" na faixa de "+FAIXAS[f].rotulo;
+  }).join(", ");
+}
+function localidade(){
+  var cidade = $("cidade-bairro").value.trim(), regiao = $("regiao").value;
+  if(cidade && regiao) return cidade+" · "+regiao;
+  return cidade || regiao || "não informada";
+}
+function regiaoCliente(){
+  var r = $("regiao").value;
+  return REGIOES.indexOf(r)>=0 ? r : "";
+}
 
+function opcoesFaixa(selecionada){
+  return FAIXAS.map(function(f,i){
+    return '<option value="'+i+'"'+(i===selecionada ? " selected" : "")+'>'+f.rotulo+'</option>';
+  }).join("");
+}
 function renderVidas(){
-  var html = "";
-  estado.idades.forEach(function(idade,i){
-    html += '<div class="vida"><label><span>'+rotuloPessoa(i)+' — idade</span>'+
-      '<input type="number" inputmode="numeric" min="0" max="120" value="'+idade+'" data-vida="'+i+'" aria-label="Idade do '+rotuloPessoa(i).toLowerCase()+'"></label>'+
-      (i>0 ? '<button type="button" class="remover" data-remover="'+i+'" aria-label="Remover dependente '+i+'">×</button>' : '')+
-      '</div>';
+  $("vidas").innerHTML =
+    '<div class="vida"><label><span>Titular — faixa etária</span>'+
+    '<select data-vida="0" aria-label="Faixa etária do titular">'+opcoesFaixa(estado.faixas[0])+'</select></label></div>';
+  var deps = "";
+  for(var i=1;i<estado.faixas.length;i++){
+    deps += '<div class="vida"><label><span>'+rotuloPessoa(i)+' — faixa etária</span>'+
+      '<select data-vida="'+i+'" aria-label="Faixa etária do '+rotuloPessoa(i).toLowerCase()+'">'+
+      opcoesFaixa(estado.faixas[i])+'</select></label>'+
+      '<button type="button" class="remover" data-remover="'+i+'" aria-label="Remover dependente '+i+'">×</button></div>';
+  }
+  $("dependentes").innerHTML = deps;
+  $("area-dependentes").hidden = !estado.temDependentes;
+  $("tem-dependentes").checked = estado.temDependentes;
+  $("aviso-mei").hidden = !(estado.cat==="empresarial" && estado.faixas.length<2);
+}
+function planosDaOp(op){
+  var vistos = {}, n = 0;
+  DADOS.planos.forEach(function(p){
+    if(p.op===op && p.cat===estado.cat && !vistos[p.plano]){ vistos[p.plano]=true; n++; }
   });
-  $("vidas").innerHTML = html;
-  $("aviso-mei").hidden = !(estado.cat==="empresarial" && estado.idades.length<2);
+  return n;
 }
 function renderOps(){
   $("ops").innerHTML = OPERADORAS.map(function(o){
+    var n = planosDaOp(o.nome);
     return '<button type="button" class="op" data-op="'+esc(o.nome)+'" aria-pressed="'+!!estado.ops[o.nome]+'">'+
-      '<span class="logo">'+logoHtml(o.nome)+'</span><strong>'+esc(o.nome)+'</strong></button>';
+      '<span class="logo">'+logoHtml(o.nome)+'</span><strong>'+esc(o.nome)+'</strong>'+
+      '<small>'+(n ? n+" plano(s) nesta modalidade" : "Sem tabela nesta modalidade")+'</small></button>';
+  }).join("");
+  var sel = OPERADORAS.filter(function(o){return estado.ops[o.nome];}).length;
+  $("ops-resumo").textContent = sel+" de "+OPERADORAS.length+" operadoras selecionadas · "+catNome();
+  renderFolhaOps();
+}
+function renderFolhaOps(){
+  var alvo = $("folha-ops"); if(!alvo) return;
+  alvo.innerHTML = OPERADORAS.map(function(o){
+    var n = planosDaOp(o.nome);
+    return '<label class="folha-op"><input type="checkbox" data-folha-op="'+esc(o.nome)+'"'+
+      (estado.ops[o.nome] ? " checked" : "")+'>'+
+      '<span class="rede-logo">'+logoHtml(o.nome)+'</span>'+
+      '<strong>'+esc(o.nome)+'<small>'+(n ? n+" plano(s) em "+catNome().toLowerCase() : "Sem tabela em "+catNome().toLowerCase()+" — conferir")+'</small></strong></label>';
   }).join("");
 }
 function calcular(){
   var selecionadas = OPERADORAS.filter(function(o){return estado.ops[o.nome];}).map(function(o){return o.nome;});
-  var resultados = [], conferir = [];
+  var resultados = [], conferir = [], listaIdades = idades();
   selecionadas.forEach(function(op){
     var planos = DADOS.planos.filter(function(p){ return p.op===op && p.cat===estado.cat; });
     if(!planos.length){ conferir.push({op:op, motivo:"Sem tabela publicada para "+catNome().toLowerCase()+". Cotar e conferir preço e rede."}); return; }
@@ -319,49 +546,127 @@ function calcular(){
     planos.forEach(function(p){
       if(estado.cop && p.copart!==estado.cop) return;
       var pessoas = [], total = 0, ok = true;
-      estado.idades.forEach(function(idade,i){
+      listaIdades.forEach(function(idade,i){
         var f = faixaDe(p, idade);
         if(!f){ ok = false; return; }
-        pessoas.push({rotulo:rotuloPessoa(i), idade:idade, faixa:rotuloFaixa(f), preco:f[2]});
+        pessoas.push({rotulo:rotuloPessoa(i), faixa:rotuloFaixa(f), preco:f[2]});
         total += f[2];
       });
       if(ok){ algum = true; resultados.push({plano:p, pessoas:pessoas, total:Math.round(total*100)/100}); }
     });
     if(!algum && !estado.cop){
-      conferir.push({op:op, motivo:"Idade fora das faixas da tabela publicada nesta categoria. Cotar e conferir."});
+      conferir.push({op:op, motivo:"Faixa etária fora das faixas da tabela publicada nesta modalidade. Cotar e conferir."});
     }
   });
   if(estado.ord==="menor") resultados.sort(function(a,b){ return a.total-b.total || a.plano.op.localeCompare(b.plano.op); });
   else resultados.sort(function(a,b){ return a.plano.op.localeCompare(b.plano.op) || a.total-b.total; });
   return {resultados:resultados, conferir:conferir, selecionadas:selecionadas};
 }
+
+/* --- Rede no texto de envio: resumo por região + hospitais da região do cliente --- */
+function redeResumoLinha(p){
+  var mr = MAPA_REDE[p.op+"|"+p.plano];
+  if(!mr || !mr.sim) return "Rede credenciada deste plano a conferir na cotação.";
+  return "Rede "+mr.sim+" (simulador): "+mr.total+" prestadores únicos ("+mr.h+" hospitais, "+
+    mr.c+" clínicas, "+mr.l+" laboratórios).";
+}
+function redeTextoEnvio(p){
+  var mr = MAPA_REDE[p.op+"|"+p.plano];
+  if(!mr || !mr.sim) return ["Rede credenciada: a conferir na cotação para este plano."];
+  var linhas = ["", "Rede credenciada — "+p.op+" "+p.plano+" ("+mr.sim+", simulador 13/12/2026): "+
+    mr.total+" prestadores únicos ("+mr.h+" hospitais, "+mr.c+" clínicas, "+mr.l+" laboratórios)."];
+  if(!estado.redeCarregada || !window.REDE_SIM){
+    linhas.push("Lista detalhada por região disponível na rede credenciada do cotador.");
+    return linhas;
+  }
+  var g = grupoSimulador(p.op, mr.chave, estado.cat);
+  if(!g){ linhas.push("Lista detalhada por região disponível na rede credenciada do cotador."); return linhas; }
+  var porRegiao = {};
+  g.itens.forEach(function(idx){
+    var r = REDE_SIM.regioes[REDE_SIM.prestadores[idx][1]];
+    porRegiao[r] = (porRegiao[r]||0)+1;
+  });
+  var regioesOrdenadas = Object.keys(porRegiao).sort(function(a,b){ return porRegiao[b]-porRegiao[a]; });
+  linhas.push("Por região: "+regioesOrdenadas.map(function(r){ return r+" "+porRegiao[r]; }).join(" · ")+".");
+  var regiao = regiaoCliente();
+  if(!regiao){
+    linhas.push("Selecione a região do cliente na triagem para listar os hospitais da região dele.");
+    return linhas;
+  }
+  var naRegiao = g.itens.filter(function(idx){
+    return REDE_SIM.regioes[REDE_SIM.prestadores[idx][1]]===regiao;
+  });
+  var hospitais = naRegiao.filter(function(idx){ return REDE_SIM.prestadores[idx][0]===0; });
+  var clinicas = naRegiao.filter(function(idx){ return REDE_SIM.prestadores[idx][0]===1; }).length;
+  var labs = naRegiao.filter(function(idx){ return REDE_SIM.prestadores[idx][0]===2; }).length;
+  linhas.push("Na região do cliente ("+regiao+"): "+naRegiao.length+" prestadores ("+
+    hospitais.length+" hospitais, "+clinicas+" clínicas, "+labs+" laboratórios).");
+  if(!naRegiao.length){
+    linhas.push("Nenhum prestador listado nesta região para este plano; veja as regiões acima.");
+    return linhas;
+  }
+  if(hospitais.length){
+    linhas.push("Hospitais na região:");
+    hospitais.slice(0,18).forEach(function(idx){
+      var pr = REDE_SIM.prestadores[idx];
+      linhas.push("• "+pr[3]+" — "+pr[2]);
+    });
+    if(hospitais.length>18)
+      linhas.push("• + "+(hospitais.length-18)+" outros hospitais na região (lista completa na rede credenciada do cotador).");
+  }
+  return linhas;
+}
 function textoCotacao(r){
   var p = r.plano, linhas = [];
   var cliente = $("cliente").value.trim();
   linhas.push("Cotação plano de saúde RJ"+(cliente ? " — "+cliente : ""));
-  linhas.push("Categoria: "+catNome()+(estado.cat==="adesao" && $("profissao").value.trim() ? " ("+$("profissao").value.trim()+")" : ""));
-  linhas.push("Região: "+$("regiao").value);
+  linhas.push("Modalidade: "+catNome()+(estado.cat==="adesao" && $("profissao").value.trim() ? " ("+$("profissao").value.trim()+")" : ""));
+  linhas.push("Cidade/bairro e região: "+localidade());
   linhas.push(p.op+" — "+p.plano+" ("+p.copart+")");
-  r.pessoas.forEach(function(x){ linhas.push("• "+x.rotulo+", "+x.idade+" anos ("+x.faixa+"): "+brl(x.preco)+"/mês"); });
+  r.pessoas.forEach(function(x){ linhas.push("• "+x.rotulo+", faixa de "+x.faixa+": "+brl(x.preco)+"/mês"); });
   linhas.push("Total: "+brl(r.total)+"/mês");
-  var mr = MAPA_REDE[p.op+"|"+p.plano];
-  if(mr && mr.sim) linhas.push("Rede no simulador ("+mr.sim+"): "+mr.total+" prestadores únicos listados ("+mr.h+" hospitais, "+mr.c+" clínicas, "+mr.l+" laboratórios).");
-  linhas.push("Tabela: "+p.vig+(p.ref ? " (referência)" : "")+". Rede credenciada, carências e preço final confirmados na contratação.");
+  if(estado.incluirRede){
+    redeTextoEnvio(p).forEach(function(l){ linhas.push(l); });
+  }
+  linhas.push("Tabela: "+p.vig+(p.ref ? " (referência)" : "")+". "+
+    (estado.incluirRede ? "Rede credenciada, carências e preço final confirmados na contratação."
+                        : "Carências e preço final confirmados na contratação."));
   return linhas.join("\n");
+}
+function textoComparativo(){
+  var cliente = $("cliente").value.trim();
+  var cab = "Comparativo plano de saúde RJ"+(cliente ? " — "+cliente : "")+"\n"+catNome()+" · "+
+    vidasTexto()+" · "+localidade()+"\n";
+  var corpo = ultimos.slice(0,10).map(function(r){
+    var linha = "• "+r.plano.op+" "+r.plano.plano+" ("+r.plano.copart+"): "+brl(r.total)+"/mês";
+    if(estado.incluirRede) linha += "\n  "+redeResumoLinha(r.plano);
+    return linha;
+  }).join("\n");
+  return cab + corpo + "\n"+(estado.incluirRede ? "Rede, carências e preço final confirmados na contratação." : "Carências e preço final confirmados na contratação.");
+}
+function assuntoEmail(r){
+  var cliente = $("cliente").value.trim();
+  return "Cotação plano de saúde RJ"+(r ? " — "+r.plano.op+" "+r.plano.plano : " — comparativo")+
+    (cliente ? " — "+cliente : "");
 }
 var ultimos = [];
 function renderResultados(){
   var calc = calcular();
   ultimos = calc.resultados;
-  var idadesTxt = estado.idades.map(function(v,i){return rotuloPessoa(i).toLowerCase()+" "+v;}).join(", ");
-  $("resumo").textContent = catNome()+" · "+idadesTxt+" · "+calc.selecionadas.length+" operadora(s) · "+
+  if(estado.envioIdx >= ultimos.length) estado.envioIdx = 0;
+  $("resumo").textContent = catNome()+" · "+vidasTexto()+" · "+calc.selecionadas.length+" operadora(s) · "+
     calc.resultados.length+" plano(s) com preço"+(calc.conferir.length ? " · "+calc.conferir.length+" a conferir" : "");
+  var comp = ultimos.length ? textoComparativo() : "";
+  $("wa-tudo").href = ultimos.length ? "https://wa.me/"+WA+"?text="+encodeURIComponent(comp) : "#";
+  $("email-tudo").href = ultimos.length ?
+    "mailto:?subject="+encodeURIComponent(assuntoEmail(null))+"&body="+encodeURIComponent(comp) : "#";
+  $("copiar-tudo").disabled = !ultimos.length;
   if(!calc.selecionadas.length){
-    $("resultados").innerHTML = '<p class="vazio">Selecione pelo menos uma operadora no passo 2.</p>';
+    $("resultados").innerHTML = '<p class="vazio">Selecione pelo menos uma operadora no passo 2 ou no menu Operadoras.</p>';
     return;
   }
   var html = calc.resultados.map(function(r,idx){
-    var p = r.plano;
+    var p = r.plano, texto = textoCotacao(r);
     return '<article class="resultado'+(idx===0 && estado.ord==="menor" ? " topo" : "")+'">'+
       '<div class="res-cab"><span class="res-logo">'+logoHtml(p.op)+'</span><div>'+
       '<div class="op-nome">'+esc(p.op)+'</div><h3>'+esc(p.plano)+'</h3></div></div>'+
@@ -370,7 +675,7 @@ function renderResultados(){
       (p.ref ? '<span class="selo amarelo">Valor de referência</span>' : '')+'</div>'+
       '<div class="total"><strong>'+brl(r.total)+'</strong><span>/mês · '+r.pessoas.length+' vida(s)</span></div>'+
       '<ul class="pessoas">'+r.pessoas.map(function(x){
-        return '<li><span>'+x.rotulo+', '+x.idade+' anos <small>('+x.faixa+')</small></span><b>'+brl(x.preco)+'</b></li>';
+        return '<li><span>'+x.rotulo+' <small>(faixa de '+x.faixa+')</small></span><b>'+brl(x.preco)+'</b></li>';
       }).join("")+'</ul>'+
       (p.nota ? '<p class="nota">'+esc(p.nota)+'</p>' : '')+
       '<p class="vig">Tabela: '+esc(p.vig)+'</p>'+
@@ -378,22 +683,23 @@ function renderResultados(){
         return mr && mr.sim ? '<p class="nota">Rede '+esc(mr.sim)+': <strong>'+mr.total+' prestadores únicos</strong> listados no simulador ('+mr.h+' hospitais · '+mr.c+' clínicas · '+mr.l+' laboratórios)</p>'
                              : '<p class="nota">Rede deste plano a conferir na cotação.</p>'; })()+
       '<div class="res-acoes">'+
-      '<button type="button" class="btn btn-azul" data-copiar="'+idx+'">Copiar cotação</button>'+
-      '<a class="btn btn-verde" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent(textoCotacao(r))+'">Enviar no WhatsApp</a>'+
-      '<button type="button" class="btn btn-contorno btn-pdf" data-ver-rede="'+esc(p.op)+'" data-ver-plano="'+esc(p.plano)+'">Ver rede deste plano</button>'+
-      (p.pdf ? '<a class="btn btn-contorno btn-pdf" target="_blank" rel="noopener" href="'+p.pdf+'">Abrir tabela em PDF</a>' : '')+
+      '<button type="button" class="btn btn-azul" data-copiar="'+idx+'">Copiar</button>'+
+      '<a class="btn btn-verde" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent(texto)+'">WhatsApp</a>'+
+      '<a class="btn btn-contorno" href="mailto:?subject='+encodeURIComponent(assuntoEmail(r))+'&body='+encodeURIComponent(texto)+'">E-mail</a>'+
+      '<button type="button" class="btn btn-contorno '+(p.pdf ? "btn-rede" : "btn-rede-cheia")+'" data-ver-rede="'+esc(p.op)+'" data-ver-plano="'+esc(p.plano)+'">Ver rede deste plano</button>'+
+      (p.pdf ? '<a class="btn btn-contorno btn-pdf" target="_blank" rel="noopener" href="'+p.pdf+'">Tabela PDF</a>' : '')+
       '</div></article>';
   }).join("");
   html += calc.conferir.map(function(c){
-    var msg = "Olá! Quero cotar "+c.op+" ("+catNome().toLowerCase()+") para "+
-      estado.idades.map(function(v,i){return rotuloPessoa(i).toLowerCase()+" de "+v+" anos";}).join(", ")+
-      ", região "+$("regiao").value+". Pode me passar preço e rede credenciada?";
+    var msg = "Olá! Quero cotar "+c.op+" ("+catNome().toLowerCase()+") para "+vidasTexto()+
+      ", cidade/região "+localidade()+". Pode me passar preço e rede credenciada?";
     return '<article class="resultado conferir"><div class="res-cab"><span class="res-logo">'+logoHtml(c.op)+'</span>'+
       '<div><div class="op-nome">'+esc(c.op)+'</div><h3>Cotar / conferir</h3></div></div>'+
       '<p class="nota">'+esc(c.motivo)+'</p>'+
       '<div class="res-acoes"><a class="btn btn-verde" style="grid-column:1/-1" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent(msg)+'">Pedir cotação no WhatsApp</a></div></article>';
   }).join("");
-  $("resultados").innerHTML = html || '<p class="vazio">Nenhum plano com preço para esse filtro. Troque a coparticipação ou confira nas operadoras abaixo.</p>';
+  $("resultados").innerHTML = html || '<p class="vazio">Nenhum plano com preço para esse filtro. Troque a coparticipação ou confira nas operadoras.</p>';
+  if(!$("folha-enviar").hidden) atualizarEnvio();
 }
 function slugRede(op, plano){
   return "rede-"+(op+"-"+plano).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
@@ -402,14 +708,24 @@ function slugRede(op, plano){
 function semAcento(s){ return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
 function carregarRede(depois){
   if(estado.redeCarregada){ if(depois) depois(); return; }
-  if(estado.redeCarregando) return;
+  if(estado.redeCarregando){
+    if(depois){
+      var espera = setInterval(function(){
+        if(estado.redeCarregada){ clearInterval(espera); depois(); }
+        else if(!estado.redeCarregando){ clearInterval(espera); depois(); }
+      }, 250);
+    }
+    return;
+  }
   estado.redeCarregando = true;
   var s = document.createElement("script");
   s.src = "assets/9880d2ef46480cfa.js";
-  s.onload = function(){ estado.redeCarregada = true; estado.redeCarregando = false; renderRede(); if(depois) depois(); };
+  s.onload = function(){ estado.redeCarregada = true; estado.redeCarregando = false;
+    renderRede(); renderResultados(); if(depois) depois(); };
   s.onerror = function(){ estado.redeCarregando = false;
     $("rede").innerHTML = '<p class="vazio">Não foi possível carregar a rede agora. Toque em “Carregar rede” para tentar de novo.</p>'+
-      '<button type="button" class="btn btn-azul btn-largo" id="btn-carregar-rede">Carregar rede do simulador</button>'; };
+      '<button type="button" class="btn btn-azul btn-largo" id="btn-carregar-rede">Carregar rede do simulador</button>';
+    if(depois) depois(); };
   document.body.appendChild(s);
 }
 function grupoSimulador(op, chave, catPref){
@@ -470,7 +786,7 @@ function renderRede(){
     return '<button type="button" data-regiao="'+esc(r)+'" aria-pressed="'+(r===estado.regiaoRede)+'">'+esc(r||"Todas as regiões")+'</button>';
   }).join("");
   var selecionadas = OPERADORAS.filter(function(o){return estado.ops[o.nome];});
-  if(!selecionadas.length){ $("rede").innerHTML = '<p class="vazio">Selecione operadoras no passo 2.</p>'; return; }
+  if(!selecionadas.length){ $("rede").innerHTML = '<p class="vazio">Selecione operadoras no passo 2 ou no menu Operadoras.</p>'; return; }
   if(!estado.redeCarregada){
     $("rede").innerHTML = selecionadas.map(function(o){
       var r = RESUMO_REDE[o.nome] || {planos:0,prestadores:0};
@@ -485,7 +801,7 @@ function renderRede(){
           (mr && mr.sim ? '<span class="selo verde">'+mr.total+' prestadores únicos</span></div><p>Rede '+esc(mr.sim)+': '+mr.h+' hospitais · '+mr.c+' clínicas · '+mr.l+' laboratórios no simulador.</p>'
                         : '<span class="selo amarelo">Conferir</span></div><p>'+esc((mr&&mr.sem)||"Rede a conferir na cotação.")+'</p>')+'</div>';
       }).join("");
-      if(!planos.length) linhas = '<div class="rede-plano"><p>Sem plano com preço nesta categoria; rede do simulador disponível ao carregar.</p></div>';
+      if(!planos.length) linhas = '<div class="rede-plano"><p>Sem plano com preço nesta modalidade; rede do simulador disponível ao carregar.</p></div>';
       return '<details class="rede-op" data-rede-grupo="'+esc(o.nome)+'"'+(estado.redeAbertas[o.nome] ? " open" : "")+'>'+
         '<summary><span class="rede-logo">'+logoHtml(o.nome)+'</span>'+
         '<span class="rede-op-nome">'+esc(o.nome)+'<small>'+r.planos+' plano(s) no simulador · '+r.prestadores+' prestadores</small></span></summary>'+
@@ -558,43 +874,152 @@ function copiar(texto, botao){
     document.body.removeChild(ta);
   }
 }
+function setCategoria(cat){
+  estado.cat = cat;
+  Array.prototype.forEach.call($("categorias").children, function(x){
+    x.setAttribute("aria-pressed", x.getAttribute("data-cat")===cat);
+  });
+  Array.prototype.forEach.call($("folha-categorias").children, function(x){
+    x.setAttribute("aria-pressed", x.getAttribute("data-cat")===cat);
+  });
+  $("campo-profissao").hidden = cat !== "adesao";
+  renderOps(); atualizar();
+}
+function setIncluirRede(valor){
+  estado.incluirRede = valor;
+  $("incluir-rede").checked = valor;
+  $("envio-incluir-rede").checked = valor;
+  $("incluir-rede-dica").textContent = valor
+    ? (estado.redeCarregada
+        ? "Marcado: o envio leva o valor junto com a rede do plano por região"+(regiaoCliente() ? ", com os hospitais de "+regiaoCliente()+"." : ". Selecione a região do cliente na triagem para listar os hospitais da região dele.")
+        : "Marcado: carregando a rede do simulador para montar o envio com valor + rede…")
+    : "Desmarcado: envia só o valor. Marcado: envia o valor junto com a rede do plano, por região, com os hospitais da região do cliente.";
+  if(valor && !estado.redeCarregada) carregarRede(function(){ setIncluirRede(estado.incluirRede); });
+  renderResultados();
+}
+function irPara(id){
+  fecharFolha();
+  var alvo = $(id);
+  if(alvo) alvo.scrollIntoView({behavior:"smooth", block:"start"});
+}
 
-$("regiao").innerHTML = REGIOES.map(function(r){ return '<option>'+esc(r)+'</option>'; }).join("");
+/* --- Folha inferior: categoria, operadoras e envio --- */
+var folhaAtual = "";
+function abrirFolha(qual, titulo){
+  folhaAtual = qual;
+  $("folha-titulo").textContent = titulo;
+  ["categoria","operadoras","enviar"].forEach(function(k){
+    $("folha-"+k).hidden = k!==qual;
+  });
+  $("folha-fundo").hidden = false;
+  document.body.style.overflow = "hidden";
+  if(qual==="operadoras") renderFolhaOps();
+  if(qual==="enviar") prepararEnvio();
+  $("folha-fechar").focus();
+}
+function fecharFolha(){
+  if($("folha-fundo").hidden) return;
+  $("folha-fundo").hidden = true;
+  document.body.style.overflow = "";
+  folhaAtual = "";
+  Array.prototype.forEach.call(document.querySelectorAll(".menu-inferior button"), function(b){
+    b.classList.remove("ativo");
+  });
+}
+function prepararEnvio(){
+  var sel = $("envio-plano");
+  if(!ultimos.length){
+    sel.innerHTML = '<option value="">Nenhum plano com preço — ajuste a triagem ou as operadoras</option>';
+    $("envio-dica").textContent = "Ainda não há plano com preço para enviar. Confira a modalidade, as faixas etárias e as operadoras selecionadas.";
+  } else {
+    sel.innerHTML = ultimos.map(function(r,i){
+      return '<option value="'+i+'"'+(i===estado.envioIdx ? " selected" : "")+'>'+
+        esc(r.plano.op+" "+r.plano.plano+" ("+r.plano.copart+") — "+brl(r.total)+"/mês")+'</option>';
+    }).join("");
+    $("envio-dica").textContent = "Escolha o plano e como enviar: só o valor, ou o valor junto com a rede credenciada.";
+  }
+  $("envio-incluir-rede").checked = estado.incluirRede;
+  atualizarEnvio();
+}
+function atualizarEnvio(){
+  var r = ultimos[estado.envioIdx];
+  var email = $("envio-email").value.trim();
+  var waCliente = $("envio-wa").value.replace(/\D/g,"");
+  if(waCliente.length===10 || waCliente.length===11) waCliente = "55"+waCliente;
+  if(!r){
+    $("envio-email-btn").href = "#";
+    $("envio-wa-btn").href = "#";
+    return;
+  }
+  var texto = textoCotacao(r);
+  $("envio-email-btn").href = "mailto:"+encodeURIComponent(email)+
+    "?subject="+encodeURIComponent(assuntoEmail(r))+"&body="+encodeURIComponent(texto);
+  $("envio-wa-btn").href = "https://wa.me/"+(waCliente || WA)+"?text="+encodeURIComponent(texto);
+}
+
+$("regiao").innerHTML = '<option value="">Selecione a região…</option>'+
+  REGIOES.map(function(r){ return '<option>'+esc(r)+'</option>'; }).join("")+
+  '<option>Outro estado / fora do RJ</option>';
 $("categorias").addEventListener("click", function(e){
   var b = e.target.closest("[data-cat]"); if(!b) return;
-  estado.cat = b.getAttribute("data-cat");
-  Array.prototype.forEach.call(this.children, function(x){ x.setAttribute("aria-pressed", x===b); });
-  $("campo-profissao").hidden = estado.cat !== "adesao";
-  atualizar();
+  setCategoria(b.getAttribute("data-cat"));
 });
-$("vidas").addEventListener("input", function(e){
+$("folha-categorias").addEventListener("click", function(e){
+  var b = e.target.closest("[data-cat]"); if(!b) return;
+  setCategoria(b.getAttribute("data-cat"));
+});
+function vidaMudou(e){
   var i = e.target.getAttribute("data-vida"); if(i===null) return;
-  var v = parseInt(e.target.value, 10);
-  estado.idades[+i] = isNaN(v) ? 0 : Math.max(0, Math.min(120, v));
-  renderResultados();
-});
-$("vidas").addEventListener("click", function(e){
+  estado.faixas[+i] = +e.target.value;
+  renderVidas(); renderResultados();
+}
+$("vidas").addEventListener("change", vidaMudou);
+$("dependentes").addEventListener("change", vidaMudou);
+$("dependentes").addEventListener("click", function(e){
   var i = e.target.getAttribute("data-remover"); if(i===null) return;
-  estado.idades.splice(+i,1); atualizar();
+  estado.faixas.splice(+i,1); atualizar();
+});
+$("tem-dependentes").addEventListener("change", function(){
+  estado.temDependentes = this.checked;
+  if(this.checked){
+    if(estado.faixas.length<2)
+      estado.faixas = [estado.faixas[0]].concat(
+        estado.dependentesGuardados.length ? estado.dependentesGuardados : [estado.faixas[0]]);
+  } else {
+    estado.dependentesGuardados = estado.faixas.slice(1);
+    estado.faixas = [estado.faixas[0]];
+  }
+  atualizar();
+  if(this.checked){
+    var sel = $("dependentes").querySelector("select");
+    if(sel) sel.focus();
+  }
 });
 $("add-vida").addEventListener("click", function(){
-  if(estado.idades.length >= 10) return;
-  estado.idades.push(30); atualizar();
-  var inputs = $("vidas").querySelectorAll("input");
-  var ultimo = inputs[inputs.length-1]; ultimo.focus(); ultimo.select();
+  if(estado.faixas.length >= 10) return;
+  estado.faixas.push(estado.faixas[0]); atualizar();
+  var sels = $("dependentes").querySelectorAll("select");
+  if(sels.length) sels[sels.length-1].focus();
 });
 $("ops").addEventListener("click", function(e){
   var b = e.target.closest("[data-op]"); if(!b) return;
   var nome = b.getAttribute("data-op");
   estado.ops[nome] = !estado.ops[nome];
   b.setAttribute("aria-pressed", !!estado.ops[nome]);
-  renderResultados(); renderRede();
+  renderOps(); renderResultados(); renderRede();
 });
-$("ops-todas").addEventListener("click", function(){
-  OPERADORAS.forEach(function(o){ estado.ops[o.nome] = true; }); renderOps(); renderResultados(); renderRede();
-});
-$("ops-limpar").addEventListener("click", function(){
-  OPERADORAS.forEach(function(o){ estado.ops[o.nome] = false; }); renderOps(); renderResultados(); renderRede();
+function marcarOps(valor){
+  OPERADORAS.forEach(function(o){ estado.ops[o.nome] = valor; });
+  renderOps(); renderResultados(); renderRede();
+}
+$("ops-todas").addEventListener("click", function(){ marcarOps(true); });
+$("ops-limpar").addEventListener("click", function(){ marcarOps(false); });
+$("folha-ops-todas").addEventListener("click", function(){ marcarOps(true); });
+$("folha-ops-limpar").addEventListener("click", function(){ marcarOps(false); });
+$("folha-ops").addEventListener("change", function(e){
+  var nome = e.target.getAttribute("data-folha-op"); if(!nome) return;
+  estado.ops[nome] = e.target.checked;
+  renderOps(); renderResultados(); renderRede();
 });
 $("filtro-copart").addEventListener("click", function(e){
   var b = e.target.closest("[data-cop]"); if(!b) return;
@@ -634,7 +1059,7 @@ $("resultados").addEventListener("click", function(e){
     estado.redeAbertas[op] = true;
     estado.redeDestaque = slugRede(op, btnRede.getAttribute("data-ver-plano"));
     estado.buscaRede = ""; $("busca-rede").value = "";
-    estado.regiaoRede = ""; estado.tipoRede = "";
+    estado.regiaoRede = regiaoCliente(); estado.tipoRede = "";
     Array.prototype.forEach.call($("tipos-rede").children, function(x){ x.setAttribute("aria-pressed", !x.getAttribute("data-tipo")); });
     renderRede();
     carregarRede(function(){
@@ -646,7 +1071,11 @@ $("resultados").addEventListener("click", function(e){
     return;
   }
   var i = e.target.getAttribute("data-copiar"); if(i===null) return;
-  copiar(textoCotacao(ultimos[+i]), e.target);
+  var botao = e.target, r = ultimos[+i];
+  if(estado.incluirRede && !estado.redeCarregada){
+    botao.textContent = "Carregando rede…";
+    carregarRede(function(){ copiar(textoCotacao(r), botao); });
+  } else copiar(textoCotacao(r), botao);
 });
 $("rede").addEventListener("toggle", function(e){
   var grupo = e.target.getAttribute && e.target.getAttribute("data-rede-grupo");
@@ -667,21 +1096,66 @@ if("IntersectionObserver" in window){
   }, {rootMargin:"500px"});
   obsRede.observe($("secao-rede"));
 }
+$("incluir-rede").addEventListener("change", function(){ setIncluirRede(this.checked); });
+$("envio-incluir-rede").addEventListener("change", function(){ setIncluirRede(this.checked); atualizarEnvio(); });
 $("copiar-tudo").addEventListener("click", function(){
   if(!ultimos.length) return;
-  var cliente = $("cliente").value.trim();
-  var cab = "Comparativo plano de saúde RJ"+(cliente ? " — "+cliente : "")+"\n"+catNome()+" · "+
-    estado.idades.map(function(v,i){return rotuloPessoa(i).toLowerCase()+" "+v+" anos";}).join(", ")+
-    " · "+$("regiao").value+"\n";
-  copiar(cab + ultimos.slice(0,10).map(function(r){
-    return "• "+r.plano.op+" "+r.plano.plano+" ("+r.plano.copart+"): "+brl(r.total)+"/mês";
-  }).join("\n") + "\nRede, carências e preço final confirmados na contratação.", this);
+  copiar(textoComparativo(), this);
 });
-["profissao","cliente"].forEach(function(id){ $(id).addEventListener("input", renderResultados); });
-$("regiao").addEventListener("change", function(){ renderResultados(); });
+["profissao","cliente","cidade-bairro"].forEach(function(id){
+  $(id).addEventListener("input", function(){
+    renderResultados();
+    if(estado.incluirRede) setIncluirRede(true);
+  });
+});
+$("regiao").addEventListener("change", function(){
+  estado.regiaoRede = regiaoCliente();
+  renderResultados(); renderRede();
+  if(estado.incluirRede) setIncluirRede(true);
+});
 $("busca-tabela").addEventListener("input", renderTabelas);
+
+/* Menu inferior */
+document.querySelector(".menu-inferior").addEventListener("click", function(e){
+  var b = e.target.closest("[data-nav]"); if(!b) return;
+  Array.prototype.forEach.call(this.children, function(x){ x.classList.toggle("ativo", x===b); });
+  var qual = b.getAttribute("data-nav");
+  if(qual==="operadoras") abrirFolha("operadoras", "Operadoras para cotar");
+  else if(qual==="categoria") abrirFolha("categoria", "Categoria do atendimento");
+  else if(qual==="email") abrirFolha("enviar", "Enviar cotação");
+  else if(qual==="rede"){
+    fecharFolha();
+    carregarRede();
+    $("secao-rede").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+});
+$("folha-fechar").addEventListener("click", fecharFolha);
+$("folha-fundo").addEventListener("click", function(e){
+  if(e.target===this) fecharFolha();
+  var ir = e.target.closest("[data-ir]");
+  if(ir) irPara(ir.getAttribute("data-ir"));
+});
+document.addEventListener("keydown", function(e){
+  if(e.key==="Escape") fecharFolha();
+});
+$("envio-plano").addEventListener("change", function(){
+  estado.envioIdx = +this.value || 0;
+  atualizarEnvio();
+});
+["envio-email","envio-wa"].forEach(function(id){
+  $(id).addEventListener("input", atualizarEnvio);
+});
+$("envio-copiar").addEventListener("click", function(){
+  var r = ultimos[estado.envioIdx]; if(!r) return;
+  var botao = this;
+  if(estado.incluirRede && !estado.redeCarregada){
+    botao.textContent = "Carregando rede…";
+    carregarRede(function(){ copiar(textoCotacao(r), botao); });
+  } else copiar(textoCotacao(r), botao);
+});
 
 renderOps(); atualizar(); renderTabelas();
 </script>
+
 </body>
 </html>
