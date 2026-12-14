@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Cotador do Corretor — Planos de Saúde RJ</title>
-<meta name="description" content="Ferramenta do corretor: escolha a cidade no RJ, a modalidade, a quantidade de vidas por faixa etária e a operadora; depois escolha o plano com o valor mensal e envie a cotação pelo WhatsApp ou e-mail.">
+<meta name="description" content="Ferramenta do corretor: escolha a cidade no RJ, a modalidade, a quantidade de vidas por faixa etária e a operadora; depois escolha o plano com o valor mensal e envie a cotação em PDF pelo WhatsApp ou e-mail, na tabela padrão da Planos de Saúde do Rio.">
 <style>
 :root{color-scheme:light dark;
 --azul:#0b3d91;--azul-vivo:#0b5ed7;--azul-claro:#e3edfb;
@@ -125,10 +125,17 @@ background:var(--azul-claro);color:var(--azul-vivo)}
 padding:14px;margin:14px 0 0;scroll-margin-top:12px}
 .envio-box h3{margin:0 0 4px;font-size:1.05rem}
 .envio-box .resumo{margin:0;color:var(--texto)}
-.envio-acoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.envio-acoes .btn{min-height:54px;padding:10px 6px;font-size:.95rem;min-width:0;overflow-wrap:anywhere}
+.envio-acoes-pdf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.envio-acoes-pdf .btn{min-height:60px;padding:12px 10px;font-size:1rem;min-width:0}
+@media(max-width:560px){.envio-acoes-pdf{grid-template-columns:1fr}}
 .envio-dica-wa{color:var(--suave);font-weight:700;font-size:.92rem;margin:10px 0 0;text-align:center}
-@media(max-width:430px){.envio-acoes{grid-template-columns:1fr 1fr}.envio-acoes .btn:first-child{grid-column:1/-1}}
+.envio-status{background:var(--card);border:2px solid var(--verde-vivo);border-radius:14px;
+padding:12px 14px;font-weight:700;font-size:.95rem;margin:12px 0 0;line-height:1.4}
+.envio-status-link{display:flex;margin-top:10px}
+.envio-outras{color:var(--suave);font-weight:800;font-size:.88rem;margin:16px 0 8px;text-align:center}
+.envio-acoes-sec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.envio-acoes-sec .btn{min-height:50px;padding:9px 6px;font-size:.9rem;min-width:0;overflow-wrap:anywhere}
+@media(max-width:560px){.envio-acoes-sec{grid-template-columns:1fr 1fr}}
 
 /* Tabelas */
 .busca{margin-bottom:12px}
@@ -198,7 +205,7 @@ border-radius:10px;display:flex;align-items:center;justify-content:center;paddin
   <header class="cabecalho">
     <div class="marca"><img src="assets/bf06b464ea67077e.png" alt="Planos de Saúde do Rio" width="418" height="235"></div>
     <h1>Cotador do corretor</h1>
-    <p class="sub">Escolha a cidade, a modalidade e a quantidade de vidas por faixa etária. Depois toque na operadora, escolha o plano com o valor e envie pelo WhatsApp ou e-mail.</p>
+    <p class="sub">Escolha a cidade, a modalidade e a quantidade de vidas por faixa etária. Depois toque na operadora, escolha o plano com o valor e envie a cotação em PDF pelo WhatsApp ou e-mail.</p>
   </header>
 
   <div class="lembradas" id="lembradas" hidden>
@@ -265,12 +272,19 @@ border-radius:10px;display:flex;align-items:center;justify-content:center;paddin
     <div class="envio-box" id="envio-box" hidden>
       <h3 id="envio-titulo">Enviar cotação</h3>
       <p class="resumo" id="envio-resumo"></p>
-      <div class="envio-acoes">
-        <a class="btn btn-verde" id="wa-envio" target="_blank" rel="noopener">Compartilhar no WhatsApp</a>
-        <a class="btn btn-azul" id="email-envio">Enviar por e-mail</a>
-        <button type="button" class="btn btn-contorno" id="copiar-envio">Copiar cotação</button>
+      <div class="envio-acoes-pdf">
+        <button type="button" class="btn btn-verde" id="pdf-wa-envio">Enviar cotação em PDF pelo WhatsApp</button>
+        <button type="button" class="btn btn-azul" id="pdf-email-envio">Enviar cotação em PDF por e-mail</button>
       </div>
-      <p class="envio-dica-wa">No WhatsApp, você escolhe para quem enviar a cotação — nenhum número vem preenchido.</p>
+      <p class="envio-dica-wa">O PDF sai com a logo, a mensagem de boas-vindas e a tabela padrão da Planos de Saúde do Rio. No celular, abre o compartilhamento com o PDF já anexado para você escolher o contato ou o app de e-mail — nenhum número vem preenchido. No computador, o PDF é baixado para você anexar.</p>
+      <p class="envio-status" id="envio-status" aria-live="polite" hidden></p>
+      <p class="envio-outras">Outras opções</p>
+      <div class="envio-acoes-sec">
+        <button type="button" class="btn btn-contorno" id="pdf-baixar-envio">Baixar PDF</button>
+        <a class="btn btn-contorno" id="wa-envio" target="_blank" rel="noopener">Texto no WhatsApp</a>
+        <a class="btn btn-contorno" id="email-envio">Texto por e-mail</a>
+        <button type="button" class="btn btn-contorno" id="copiar-envio">Copiar texto</button>
+      </div>
     </div>
   </section>
 
@@ -324,19 +338,26 @@ border-radius:10px;display:flex;align-items:center;justify-content:center;paddin
     </div>
 
     <div class="folha-corpo" id="folha-enviar" hidden>
-      <p class="folha-dica" id="envio-dica">Escolha o plano e envie a cotação pelo WhatsApp ou por e-mail.</p>
+      <p class="folha-dica" id="envio-dica">Escolha o plano e envie a cotação em PDF pelo WhatsApp ou por e-mail.</p>
       <label class="campo"><span>Plano da cotação</span>
         <select id="envio-plano"></select>
       </label>
       <label class="campo"><span>E-mail do cliente (opcional)</span>
         <input id="envio-email" type="email" placeholder="cliente@email.com" autocomplete="off">
       </label>
-      <div class="envio-acoes">
-        <a class="btn btn-verde" id="envio-wa-btn" target="_blank" rel="noopener">Compartilhar no WhatsApp</a>
-        <a class="btn btn-azul" id="envio-email-btn">Enviar por e-mail</a>
-        <button type="button" class="btn btn-contorno" id="envio-copiar">Copiar</button>
+      <div class="envio-acoes-pdf">
+        <button type="button" class="btn btn-verde" id="pdf-wa-btn">Enviar cotação em PDF pelo WhatsApp</button>
+        <button type="button" class="btn btn-azul" id="pdf-email-btn">Enviar cotação em PDF por e-mail</button>
       </div>
-      <p class="envio-dica-wa">No WhatsApp, você escolhe para quem enviar a cotação — nenhum número vem preenchido.</p>
+      <p class="envio-dica-wa">O PDF sai com a logo, a mensagem de boas-vindas e a tabela padrão da Planos de Saúde do Rio. No celular, abre o compartilhamento com o PDF já anexado para você escolher o contato ou o app de e-mail — nenhum número vem preenchido. No computador, o PDF é baixado para você anexar.</p>
+      <p class="envio-status" id="folha-status" aria-live="polite" hidden></p>
+      <p class="envio-outras">Outras opções</p>
+      <div class="envio-acoes-sec">
+        <button type="button" class="btn btn-contorno" id="pdf-baixar-btn">Baixar PDF</button>
+        <a class="btn btn-contorno" id="envio-wa-btn" target="_blank" rel="noopener">Texto no WhatsApp</a>
+        <a class="btn btn-contorno" id="envio-email-btn">Texto por e-mail</a>
+        <button type="button" class="btn btn-contorno" id="envio-copiar">Copiar texto</button>
+      </div>
     </div>
   </div>
 </div>
@@ -518,30 +539,41 @@ function calcular(){
     conferir = {op:estado.op, motivo:"Alguma faixa etária informada está fora das faixas da tabela publicada desta operadora em "+catNome().toLowerCase()+". Envie o pedido com a quantidade de vidas por faixa etária para cotar e conferir o valor."};
   return {resultados:resultados, semPreco:semPreco, conferir:conferir};
 }
-function cabecalhoTexto(titulo){
-  var cliente = $("cliente").value.trim();
-  var linhas = [titulo+(cliente ? " — "+cliente : "")];
-  linhas.push("Modalidade: "+catNome()+(estado.cat==="adesao" && $("profissao").value.trim() ? " ("+$("profissao").value.trim()+")" : ""));
-  linhas.push("Cidade onde mora: "+(cidade() || "não informada"));
-  linhas.push("Vidas por faixa etária: "+vidasTexto());
-  return linhas;
-}
 function textoCotacao(r){
-  var p = r.plano, linhas = cabecalhoTexto("Cotação plano de saúde RJ");
-  linhas.push(nomeOp(p.op)+" — "+p.plano+" ("+p.copart+")");
+  var p = r.plano, cliente = $("cliente").value.trim();
+  var linhas = ["*Olá" + (cliente ? ", " + cliente : "") +
+    "! Seja muito bem-vindo(a) à Planos de Saúde do Rio.*", "",
+    "Segue a sua cotação de plano de saúde:", "",
+    "*Operadora:* " + nomeOp(p.op),
+    "*Plano:* " + p.plano + " (" + p.copart + ")",
+    "*Modalidade:* " + catNome() +
+      (estado.cat === "adesao" && $("profissao").value.trim() ? " (" + $("profissao").value.trim() + ")" : ""),
+    "*Cidade onde mora:* " + (cidade() || "não informada"), "",
+    "*Valores por faixa etária:*"];
   r.linhas.forEach(function(x){
-    linhas.push("• "+x.qtd+(x.qtd===1 ? " vida" : " vidas")+" de "+x.faixa+": "+brl(x.preco)+"/mês cada = "+brl(x.subtotal)+"/mês");
+    linhas.push("• " + x.qtd + (x.qtd === 1 ? " vida" : " vidas") + " de " + x.faixa +
+      ": " + brl(x.preco) + "/mês cada = " + brl(x.subtotal) + "/mês");
   });
-  linhas.push("Total: "+brl(r.total)+"/mês");
-  if(p.nota) linhas.push(p.nota);
-  linhas.push("Tabela: "+p.vig+(p.ref ? " (referência)" : "")+". Carências e preço final confirmados na contratação.");
+  linhas.push("", "*Total: " + brl(r.total) + "/mês*", "");
+  if(p.nota) linhas.push(p.nota, "");
+  linhas.push("Tabela: " + p.vig + (p.ref ? " (referência)" : "") +
+    ". Carências, rede credenciada e preço final confirmados na contratação.", "",
+    "Ficamos à disposição para tirar dúvidas. É só responder por aqui!", "",
+    "Equipe Planos de Saúde do Rio", "www.planosdesaudedorio.com.br");
   return linhas.join("\n");
 }
 function textoConferir(c){
-  var linhas = cabecalhoTexto("Pedido de cotação plano de saúde RJ");
-  linhas.push("Operadora: "+nomeOp(c.op));
-  linhas.push("Pode me passar os planos e os valores das mensalidades para essas vidas?");
-  return linhas.join("\n");
+  var cliente = $("cliente").value.trim();
+  return ["*Olá" + (cliente ? ", " + cliente : "") +
+    "! Seja muito bem-vindo(a) à Planos de Saúde do Rio.*", "",
+    "Segue o resumo do seu pedido de cotação:", "",
+    "*Operadora:* " + nomeOp(c.op),
+    "*Modalidade:* " + catNome() +
+      (estado.cat === "adesao" && $("profissao").value.trim() ? " (" + $("profissao").value.trim() + ")" : ""),
+    "*Cidade onde mora:* " + (cidade() || "não informada"),
+    "*Vidas por faixa etária:* " + vidasTexto(), "",
+    "Estamos conferindo os planos e os valores das mensalidades e já retornamos com a cotação completa.", "",
+    "Equipe Planos de Saúde do Rio", "www.planosdesaudedorio.com.br"].join("\n");
 }
 function assuntoEmail(r){
   var cliente = $("cliente").value.trim();
@@ -656,7 +688,8 @@ function renderResultados(){
       '<article class="resultado conferir"><div class="res-cab"><span class="res-logo">'+logoHtml(conferirAtual.op)+'</span>'+
       '<div><div class="op-nome">'+esc(nomeOp(conferirAtual.op))+'</div><h3>Cotar / conferir</h3></div></div>'+
       '<p class="nota">'+esc(conferirAtual.motivo)+'</p></article>';
-    envioAtual = {texto:textoConf, assunto:assuntoEmail(null),
+    envioAtual = {texto:textoConf, assunto:assuntoEmail(null), resultado:null,
+      conferir:conferirAtual, op:estado.op,
       titulo:"Enviar pedido de cotação — "+nomeOp(estado.op),
       resumo:catNome()+" · "+vidasTexto()+(cidade() ? " · "+cidade() : "")};
     mostrarEnvio();
@@ -700,6 +733,7 @@ function renderResultados(){
   }).join("");
   var escolhidoR = ultimos[idxEscolhido];
   envioAtual = {texto:textoCotacao(escolhidoR), assunto:assuntoEmail(escolhidoR),
+    resultado:escolhidoR, conferir:null, op:escolhidoR.plano.op,
     titulo:"Enviar cotação — "+nomeOp(escolhidoR.plano.op)+" "+escolhidoR.plano.plano,
     resumo:brl(escolhidoR.total)+"/mês · "+vidasTexto()+(cidade() ? " · "+cidade() : "")};
   mostrarEnvio();
@@ -749,6 +783,562 @@ function setCategoria(cat, preservar){
   renderOps(); renderResultados();
 }
 
+/* --- Cotação em PDF (gerada no próprio aparelho, sem servidor) ---
+   Tabela padrão da Planos de Saúde do Rio: o mesmo modelo serve para
+   qualquer operadora/plano, venha a tabela de onde vier. */
+var PDF_W = 595.28, PDF_H = 841.89;
+var PDF_AZUL = "#0b3d91", PDF_AZUL_VIVO = "#0b5ed7", PDF_VERDE = "#128c4a",
+    PDF_VERDE_CLARO = "#e7f7ee", PDF_AZUL_CLARO = "#eef4fb", PDF_LINHA = "#d5e1ef",
+    PDF_TEXTO = "#12233d", PDF_SUAVE = "#4c6076", PDF_ZEBRA = "#f2f7fd",
+    PDF_AMARELO_BG = "#fff7db", PDF_AMARELO = "#7a5c00", PDF_AMARELO_LINHA = "#ecd27a";
+var _pdfCanvasCtx = null;
+function medirTextoPdf(t, tamanho, negrito){
+  t = String(t);
+  if(typeof document !== "undefined"){
+    try{
+      if(!_pdfCanvasCtx) _pdfCanvasCtx = document.createElement("canvas").getContext("2d");
+      _pdfCanvasCtx.font = (negrito ? "700 " : "400 ") + tamanho + "px Arial, Helvetica, sans-serif";
+      return _pdfCanvasCtx.measureText(t).width * 1.01;
+    }catch(e){}
+  }
+  return t.length * tamanho * (negrito ? 0.56 : 0.52);
+}
+function quebrarTextoPdf(t, largura, tamanho, negrito){
+  var linhas = [];
+  String(t).split("\n").forEach(function(par){
+    var palavras = par.split(/\s+/).filter(Boolean), atual = "";
+    palavras.forEach(function(p){
+      var teste = atual ? atual + " " + p : p;
+      if(medirTextoPdf(teste, tamanho, negrito) <= largura || !atual) atual = teste;
+      else { linhas.push(atual); atual = p; }
+    });
+    if(atual) linhas.push(atual);
+  });
+  return linhas.length ? linhas : [""];
+}
+var PDF_CP1252 = {"•":0x95,"–":0x96,"—":0x97,"‘":0x91,"’":0x92,"“":0x93,"”":0x94,"…":0x85};
+function pdfEscapar(t){
+  var saida = "";
+  String(t).split("").forEach(function(c){
+    var cod = c.charCodeAt(0);
+    if(c === "\\" || c === "(" || c === ")") saida += "\\" + c;
+    else if(cod >= 32 && cod <= 126) saida += c;
+    else if(PDF_CP1252[c]) saida += "\\" + PDF_CP1252[c].toString(8);
+    else if(cod >= 160 && cod <= 255) saida += "\\" + cod.toString(8);
+    else saida += "?";
+  });
+  return saida;
+}
+function corPdf(hex){
+  var n = parseInt(hex.slice(1), 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
+    .map(function(v){ return v.toFixed(3); }).join(" ");
+}
+function novoPdf(){ return {paginas:[[]], imagens:[]}; }
+function opsPdf(doc){ return doc.paginas[doc.paginas.length - 1]; }
+function retanguloPdf(doc, x, yTopo, w, h, preenchimento, borda, espessura, raio){
+  var y = PDF_H - yTopo - h, ops = opsPdf(doc), caminho;
+  if(raio){
+    var r = Math.min(raio, w / 2, h / 2), k = (r * 0.5523).toFixed(2);
+    caminho = [x + r, y, "m", x + w - r, y, "l",
+      x + w - r + +k, y, x + w, y + r - k, x + w, y + r, "c",
+      x + w, y + h - r, "l",
+      x + w, y + h - r + +k, x + w - r + +k, y + h, x + w - r, y + h, "c",
+      x + r, y + h, "l",
+      x + r - k, y + h, x, y + h - r + +k, x, y + h - r, "c",
+      x, y + r, "l",
+      x, y + r - k, x + r - k, y, x + r, y, "c", "h"]
+      .map(function(v){ return typeof v === "number" ? v.toFixed(2) : v; }).join(" ");
+  } else {
+    caminho = x.toFixed(2) + " " + y.toFixed(2) + " " + w.toFixed(2) + " " + h.toFixed(2) + " re";
+  }
+  if(preenchimento) ops.push(corPdf(preenchimento) + " rg");
+  if(borda) ops.push(corPdf(borda) + " RG " + (espessura || 1) + " w");
+  ops.push(caminho + " " + (preenchimento && borda ? "B" : preenchimento ? "f" : "S"));
+}
+function linhaPdf(doc, x1, y1Topo, x2, y2Topo, cor, espessura){
+  opsPdf(doc).push(corPdf(cor) + " RG " + (espessura || 1) + " w " +
+    x1.toFixed(2) + " " + (PDF_H - y1Topo).toFixed(2) + " m " +
+    x2.toFixed(2) + " " + (PDF_H - y2Topo).toFixed(2) + " l S");
+}
+function textoPdf(doc, t, x, baseTopo, tamanho, negrito, cor, alinhamento){
+  t = String(t);
+  if(alinhamento === "direita") x -= medirTextoPdf(t, tamanho, negrito);
+  else if(alinhamento === "centro") x -= medirTextoPdf(t, tamanho, negrito) / 2;
+  opsPdf(doc).push("BT /" + (negrito ? "F2" : "F1") + " " + tamanho + " Tf " + corPdf(cor) + " rg " +
+    x.toFixed(2) + " " + (PDF_H - baseTopo).toFixed(2) + " Td (" + pdfEscapar(t) + ") Tj ET");
+}
+function paragrafoPdf(doc, t, x, yTopo, largura, tamanho, alturaLinha, negrito, cor){
+  var linhas = quebrarTextoPdf(t, largura, tamanho, negrito);
+  linhas.forEach(function(l, i){
+    textoPdf(doc, l, x, yTopo + tamanho + i * alturaLinha, tamanho, negrito, cor);
+  });
+  return yTopo + linhas.length * alturaLinha;
+}
+function imagemPdf(doc, img, x, yTopo, w, h){
+  var idx = doc.imagens.indexOf(img);
+  if(idx < 0){ doc.imagens.push(img); idx = doc.imagens.length - 1; }
+  var escala = Math.min(w / img.w, h / img.h), iw = img.w * escala, ih = img.h * escala;
+  var ix = x + (w - iw) / 2, iy = yTopo + (h - ih) / 2;
+  opsPdf(doc).push("q " + iw.toFixed(2) + " 0 0 " + ih.toFixed(2) + " " + ix.toFixed(2) + " " +
+    (PDF_H - iy - ih).toFixed(2) + " cm /Im" + (idx + 1) + " Do Q");
+}
+function finalizarPdf(doc){
+  var totalPaginas = doc.paginas.length;
+  doc.paginas.forEach(function(ops, i){
+    var linhaY = PDF_H - 46;
+    ops.push(corPdf(PDF_LINHA) + " RG 1 w 48 " + (PDF_H - linhaY).toFixed(2) + " m " +
+      (PDF_W - 48).toFixed(2) + " " + (PDF_H - linhaY).toFixed(2) + " l S");
+    var rodape = "Planos de Saúde do Rio  ·  www.planosdesaudedorio.com.br  ·  WhatsApp (21) 96584-7282";
+    var larguraRodape = medirTextoPdf(rodape, 8.5, false);
+    ops.push("BT /F1 8.5 Tf " + corPdf(PDF_SUAVE) + " rg " + ((PDF_W - larguraRodape) / 2).toFixed(2) +
+      " " + (PDF_H - (PDF_H - 32)).toFixed(2) + " Td (" + pdfEscapar(rodape) + ") Tj ET");
+    var pagina = "Página " + (i + 1) + " de " + totalPaginas;
+    ops.push("BT /F1 8.5 Tf " + corPdf(PDF_SUAVE) + " rg " +
+      (PDF_W - 48 - medirTextoPdf(pagina, 8.5, false)).toFixed(2) + " 32 Td (" +
+      pdfEscapar(pagina) + ") Tj ET");
+  });
+  var objetos = [];
+  function objeto(conteudo){ objetos.push(conteudo); return objetos.length; }
+  var idCatalogo = 1, idPaginas = 2, idFonte = 3, idFonteNegrito = 4;
+  objetos[idCatalogo - 1] = null; objetos[idPaginas - 1] = null;
+  objetos[idFonte - 1] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+  objetos[idFonteNegrito - 1] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+  var idsImagens = doc.imagens.map(function(img){
+    return objeto({cabecalho:"<< /Type /XObject /Subtype /Image /Width " + img.w + " /Height " + img.h +
+      " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + img.bytes.length + " >>",
+      fluxo:img.bytes});
+  });
+  var recursos = "<< /Font << /F1 " + idFonte + " 0 R /F2 " + idFonteNegrito + " 0 R >>" +
+    (idsImagens.length ? " /XObject << " + idsImagens.map(function(id, i){
+      return "/Im" + (i + 1) + " " + id + " 0 R"; }).join(" ") + " >>" : "") + " >>";
+  var idsPaginas = doc.paginas.map(function(ops){
+    var conteudo = ops.join("\n");
+    var idConteudo = objeto({cabecalho:"<< /Length " + conteudo.length + " >>", fluxo:conteudo});
+    return objeto("<< /Type /Page /Parent " + idPaginas + " 0 R /MediaBox [0 0 " + PDF_W + " " + PDF_H +
+      "] /Resources " + recursos + " /Contents " + idConteudo + " 0 R >>");
+  });
+  objetos[idPaginas - 1] = "<< /Type /Pages /Kids [" +
+    idsPaginas.map(function(id){ return id + " 0 R"; }).join(" ") + "] /Count " + idsPaginas.length + " >>";
+  objetos[idCatalogo - 1] = "<< /Type /Catalog /Pages " + idPaginas + " 0 R >>";
+  var partes = [], tamanho = 0;
+  function empurrar(p){
+    if(typeof p === "string"){
+      var b = new Uint8Array(p.length);
+      for(var i = 0; i < p.length; i++) b[i] = p.charCodeAt(i) & 255;
+      p = b;
+    }
+    partes.push(p); tamanho += p.length;
+  }
+  empurrar("%PDF-1.4\n");
+  var deslocamentos = [];
+  objetos.forEach(function(obj, i){
+    deslocamentos[i] = tamanho;
+    empurrar((i + 1) + " 0 obj\n");
+    if(typeof obj === "string") empurrar(obj + "\n");
+    else { empurrar(obj.cabecalho + "\nstream\n"); empurrar(obj.fluxo); empurrar("\nendstream\n"); }
+    empurrar("endobj\n");
+  });
+  var inicioXref = tamanho;
+  empurrar("xref\n0 " + (objetos.length + 1) + "\n0000000000 65535 f \n");
+  deslocamentos.forEach(function(d){
+    empurrar(("0000000000" + d).slice(-10) + " 00000 n \n");
+  });
+  empurrar("trailer\n<< /Size " + (objetos.length + 1) + " /Root " + idCatalogo + " 0 R >>\n" +
+    "startxref\n" + inicioXref + "\n%%EOF\n");
+  var saida = new Uint8Array(tamanho), pos = 0;
+  partes.forEach(function(p){ saida.set(p, pos); pos += p.length; });
+  return saida;
+}
+function construirPdfCotacao(d, imagens){
+  var doc = novoPdf(), M = 48, LARG = PDF_W - M * 2, DIREITA = PDF_W - M;
+  var y = 0;
+  function cabecalhoContinuacao(){
+    retanguloPdf(doc, 0, 0, PDF_W, 8, PDF_AZUL);
+    retanguloPdf(doc, 0, 8, PDF_W, 3, PDF_VERDE);
+    if(imagens.logo) imagemPdf(doc, imagens.logo, M, 18, 76, 42);
+    textoPdf(doc, "Cotação de Plano de Saúde", DIREITA, 38, 11.5, true, PDF_AZUL, "direita");
+    textoPdf(doc, "Planos de Saúde do Rio · continuação", DIREITA, 54, 9.5, false, PDF_SUAVE, "direita");
+    linhaPdf(doc, M, 68, DIREITA, 68, PDF_LINHA, 1.2);
+    y = 84;
+  }
+  function espaco(altura){
+    if(y + altura > PDF_H - 58){ doc.paginas.push([]); cabecalhoContinuacao(); }
+  }
+  /* Cabeçalho com a logo */
+  retanguloPdf(doc, 0, 0, PDF_W, 10, PDF_AZUL);
+  retanguloPdf(doc, 0, 10, PDF_W, 4, PDF_VERDE);
+  if(imagens.logo) imagemPdf(doc, imagens.logo, M, 24, 132, 74);
+  else textoPdf(doc, "Planos de Saúde do Rio", M, 58, 16, true, PDF_AZUL);
+  textoPdf(doc, "Cotação de Plano de Saúde", DIREITA, 46, 16.5, true, PDF_AZUL, "direita");
+  textoPdf(doc, "Rio de Janeiro · RJ", DIREITA, 65, 10.5, false, PDF_SUAVE, "direita");
+  textoPdf(doc, "Gerada em " + d.dataTexto, DIREITA, 81, 10.5, false, PDF_SUAVE, "direita");
+  linhaPdf(doc, M, 106, DIREITA, 106, PDF_LINHA, 1.4);
+  y = 124;
+  /* Boas-vindas */
+  var saudacao = d.cliente ? "Olá, " + d.cliente + "! Seja muito bem-vindo(a)!"
+                           : "Olá! Seja muito bem-vindo(a)!";
+  y = paragrafoPdf(doc, saudacao, M, y, LARG, 15, 19, true, PDF_AZUL) + 2;
+  var abertura = "É um prazer atender você e obrigado pela confiança! Preparamos esta cotação " +
+    "especialmente para você, com os valores organizados na tabela padrão da Planos de Saúde " +
+    "do Rio para facilitar a leitura e a comparação. " +
+    (d.conferirMotivo ? "Segue abaixo o resumo do seu pedido de cotação:"
+                      : "Segue abaixo a sua cotação detalhada:");
+  y = paragrafoPdf(doc, abertura, M, y, LARG, 11, 15.5, false, PDF_TEXTO) + 12;
+  /* Resumo */
+  var itens = [
+    ["Cliente", d.cliente || "A informar"], ["Cidade onde mora", d.cidade || "Não informada"],
+    ["Modalidade", d.modalidade + (d.profissao ? " (" + d.profissao + ")" : "")],
+    ["Vidas", d.vidasTexto],
+    ["Operadora", d.operadora], ["Plano", d.plano || "A definir na cotação"],
+    ["Coparticipação", d.copart || "A definir"],
+    ["Tabela", d.vig ? d.vig + (d.ref ? " (referência)" : "") : "A confirmar"]
+  ];
+  var colLarg = (LARG - 48) / 2, linhasResumo = [];
+  for(var i = 0; i < itens.length; i += 2){
+    var par = [itens[i], itens[i + 1]].map(function(item){
+      return {rotulo:item[0], valor:quebrarTextoPdf(item[1], colLarg, 10.5, true)};
+    });
+    linhasResumo.push({par:par, altura:Math.max(par[0].valor.length, par[1].valor.length) * 13.5 + 26});
+  }
+  var alturaResumo = 34 + linhasResumo.reduce(function(a, l){ return a + l.altura; }, 0) + 8;
+  espaco(alturaResumo + 14);
+  retanguloPdf(doc, M, y, LARG, alturaResumo, PDF_AZUL_CLARO, PDF_LINHA, 1.2, 10);
+  textoPdf(doc, "Resumo da cotação", M + 16, y + 24, 12, true, PDF_AZUL);
+  var ry = y + 34;
+  linhasResumo.forEach(function(l){
+    l.par.forEach(function(cel, j){
+      var cx = M + 16 + j * (colLarg + 16);
+      textoPdf(doc, cel.rotulo.toUpperCase(), cx, ry + 11, 8, true, PDF_SUAVE);
+      cel.valor.forEach(function(v, k){
+        textoPdf(doc, v, cx, ry + 25 + k * 13.5, 10.5, true, PDF_TEXTO);
+      });
+    });
+    ry += l.altura;
+  });
+  y += alturaResumo + 18;
+  /* Tabela da cotação */
+  var tituloTabela = d.conferirMotivo ? "Vidas do pedido de cotação" : "Sua cotação detalhada";
+  var alturaCotacao = 30 + 26 + d.linhasVidas.length * 24 + 34;
+  espaco(alturaCotacao + 16);
+  textoPdf(doc, tituloTabela, M, y + 14, 13.5, true, PDF_AZUL);
+  if(imagens.opLogo){
+    retanguloPdf(doc, DIREITA - 118, y - 4, 118, 38, "#ffffff", PDF_LINHA, 1, 8);
+    imagemPdf(doc, imagens.opLogo, DIREITA - 112, y, 106, 30);
+  }
+  y += 22;
+  var subtitulo = d.operadora + (d.plano ? " — " + d.plano : "") +
+    (d.copart ? " · " + d.copart : "") + " · " + d.modalidade;
+  y = paragrafoPdf(doc, subtitulo, M, y, LARG, 10.5, 14, false, PDF_SUAVE) + 6;
+  var colunas = d.conferirMotivo
+    ? [{t:"Faixa etária", x:M, w:330, al:"esquerda"}, {t:"Vidas", x:M + 330, w:LARG - 330, al:"centro"}]
+    : [{t:"Faixa etária", x:M, w:178, al:"esquerda"}, {t:"Vidas", x:M + 178, w:62, al:"centro"},
+       {t:"Valor por vida/mês", x:M + 240, w:132, al:"direita"},
+       {t:"Subtotal/mês", x:M + 372, w:LARG - 372, al:"direita"}];
+  function celula(t, col, base, tamanho, negrito, cor){
+    var tx = col.al === "direita" ? col.x + col.w - 10
+           : col.al === "centro" ? col.x + col.w / 2 : col.x + 10;
+    textoPdf(doc, t, tx, base, tamanho, negrito, cor, col.al === "esquerda" ? null : col.al);
+  }
+  retanguloPdf(doc, M, y, LARG, 26, PDF_AZUL);
+  colunas.forEach(function(c){ celula(c.t, c, y + 17.5, 10, true, "#ffffff"); });
+  y += 26;
+  d.linhasVidas.forEach(function(l, idx){
+    if(idx % 2) retanguloPdf(doc, M, y, LARG, 24, PDF_ZEBRA);
+    linhaPdf(doc, M, y + 24, DIREITA, y + 24, PDF_LINHA, 0.8);
+    celula(l.faixa, colunas[0], y + 16, 10.5, false, PDF_TEXTO);
+    celula(String(l.qtd), colunas[1], y + 16, 10.5, true, PDF_TEXTO);
+    if(!d.conferirMotivo){
+      celula(brl(l.preco), colunas[2], y + 16, 10.5, false, PDF_TEXTO);
+      celula(brl(l.subtotal), colunas[3], y + 16, 10.5, true, PDF_TEXTO);
+    }
+    y += 24;
+  });
+  retanguloPdf(doc, M, y, LARG, 34, PDF_VERDE);
+  var rotuloTotal = d.conferirMotivo
+    ? "Total de vidas"
+    : "Total mensal (" + d.totalVidas + (d.totalVidas === 1 ? " vida" : " vidas") + ")";
+  textoPdf(doc, rotuloTotal, M + 10, y + 22, 12, true, "#ffffff");
+  textoPdf(doc, d.conferirMotivo ? String(d.totalVidas) : brl(d.total) + "/mês",
+    DIREITA - 10, y + 22, 13.5, true, "#ffffff", "direita");
+  y += 34 + 18;
+  if(d.conferirMotivo){
+    var avisoLinhas = quebrarTextoPdf(d.conferirMotivo +
+      " Assim que confirmarmos os planos e os valores, enviamos a cotação completa neste mesmo modelo.",
+      LARG - 28, 10.5, false);
+    var alturaAviso = avisoLinhas.length * 14.5 + 22;
+    espaco(alturaAviso + 14);
+    retanguloPdf(doc, M, y, LARG, alturaAviso, PDF_AMARELO_BG, PDF_AMARELO_LINHA, 1.2, 10);
+    avisoLinhas.forEach(function(l, k){
+      textoPdf(doc, l, M + 14, y + 21 + k * 14.5, 10.5, false, PDF_AMARELO);
+    });
+    y += alturaAviso + 18;
+  }
+  /* Próximos passos */
+  var passos = [
+    "Você responde por aqui com as suas dúvidas sobre esta cotação.",
+    "Conferimos juntos a rede credenciada, as carências e as condições do plano escolhido.",
+    "Com a sua aprovação, seguimos para a contratação e acompanhamos você em todo o processo."
+  ];
+  var alturaPassos = 34 + passos.reduce(function(a, t){
+    return a + quebrarTextoPdf(t, LARG - 52, 10.5, false).length * 14 + 6;
+  }, 0) + 6;
+  espaco(alturaPassos + 14);
+  retanguloPdf(doc, M, y, LARG, alturaPassos, PDF_VERDE_CLARO, PDF_LINHA, 1.2, 10);
+  textoPdf(doc, "Como funciona a partir daqui", M + 16, y + 24, 12, true, PDF_VERDE);
+  var py = y + 36;
+  passos.forEach(function(t, idx){
+    retanguloPdf(doc, M + 16, py, 22, 22, PDF_VERDE, null, 0, 11);
+    textoPdf(doc, String(idx + 1), M + 27, py + 15.5, 11, true, "#ffffff", "centro");
+    var linhas = quebrarTextoPdf(t, LARG - 52, 10.5, false);
+    linhas.forEach(function(l, k){
+      textoPdf(doc, l, M + 48, py + 11 + k * 14, 10.5, false, PDF_TEXTO);
+    });
+    py += linhas.length * 14 + 6;
+  });
+  y += alturaPassos + 18;
+  /* Tabela padrão de valores por faixa etária */
+  if(d.tabelaPadrao && d.tabelaPadrao.length){
+    espaco(210);
+    textoPdf(doc, "Tabela padrão Planos de Saúde do Rio", M, y + 14, 13.5, true, PDF_AZUL);
+    y += 22;
+    y = paragrafoPdf(doc, "Valores mensais por vida — " + d.operadora + " " + d.plano +
+      " (" + d.copart + ") · Tabela: " + d.vig + (d.ref ? " (referência)" : ""),
+      M, y, LARG, 10.5, 14, false, PDF_SUAVE) + 6;
+    var metade = Math.ceil(d.tabelaPadrao.length / 2);
+    var miniLarg = (LARG - 13) / 2;
+    [d.tabelaPadrao.slice(0, metade), d.tabelaPadrao.slice(metade)].forEach(function(grupo, g){
+      var gx = M + g * (miniLarg + 13), gy = y;
+      retanguloPdf(doc, gx, gy, miniLarg, 24, PDF_AZUL);
+      textoPdf(doc, "Faixa etária", gx + 10, gy + 16, 9.5, true, "#ffffff");
+      textoPdf(doc, "Valor/mês", gx + miniLarg - 10, gy + 16, 9.5, true, "#ffffff", "direita");
+      gy += 24;
+      grupo.forEach(function(f, idx){
+        if(f.naCotacao) retanguloPdf(doc, gx, gy, miniLarg, 22, PDF_VERDE_CLARO);
+        else if(idx % 2) retanguloPdf(doc, gx, gy, miniLarg, 22, PDF_ZEBRA);
+        linhaPdf(doc, gx, gy + 22, gx + miniLarg, gy + 22, PDF_LINHA, 0.8);
+        textoPdf(doc, f.faixa, gx + 10, gy + 15, 10, f.naCotacao, PDF_TEXTO);
+        textoPdf(doc, f.valor === null ? "A conferir" : brl(f.valor),
+          gx + miniLarg - 10, gy + 15, 10, f.naCotacao,
+          f.valor === null ? PDF_SUAVE : PDF_TEXTO, "direita");
+        gy += 22;
+      });
+    });
+    y += 24 + metade * 22 + 8;
+    y = paragrafoPdf(doc, "As faixas destacadas em verde são as da sua cotação. " +
+      "“A conferir” indica valor não publicado nesta tabela para aquela faixa etária.",
+      M, y, LARG, 9.5, 13, false, PDF_SUAVE) + 14;
+  }
+  /* Observações e fechamento */
+  var observacoes = [];
+  if(d.nota) observacoes.push(d.nota);
+  if(!d.conferirMotivo){
+    observacoes.push(d.ref
+      ? "Valor de referência (tabela " + d.vig + "): o valor atual será confirmado antes da contratação."
+      : "Valores com base na tabela " + d.vig + ", gerados em " + d.dataTexto + ".");
+    observacoes.push(d.copart === "Sem coparticipação"
+      ? "Plano sem coparticipação, conforme as condições do plano contratado."
+      : "Nos planos com coparticipação, além da mensalidade pode haver cobrança por utilização, conforme as regras do plano.");
+  }
+  observacoes.push("Carências, rede credenciada, abrangência e preço final são confirmados na contratação.");
+  var alturaObs = 26 + observacoes.reduce(function(a, o){
+    return a + quebrarTextoPdf(o, LARG - 16, 10, false).length * 13.5 + 3;
+  }, 0);
+  espaco(alturaObs + 90);
+  textoPdf(doc, "Observações importantes", M, y + 13, 12.5, true, PDF_AZUL);
+  y += 20;
+  observacoes.forEach(function(o){
+    var linhas = quebrarTextoPdf(o, LARG - 16, 10, false);
+    textoPdf(doc, "•", M + 2, y + 10, 10, true, PDF_VERDE);
+    linhas.forEach(function(l, k){
+      textoPdf(doc, l, M + 16, y + 10 + k * 13.5, 10, false, PDF_TEXTO);
+    });
+    y += linhas.length * 13.5 + 3;
+  });
+  y += 12;
+  y = paragrafoPdf(doc, "Ficamos à disposição para tirar dúvidas, conferir a rede credenciada e " +
+    "ajudar você a escolher o plano ideal para você e sua família. É só responder por aqui — " +
+    "será um prazer continuar o atendimento!", M, y, LARG, 11, 15.5, false, PDF_TEXTO) + 10;
+  textoPdf(doc, "Equipe Planos de Saúde do Rio", M, y + 12, 11.5, true, PDF_AZUL);
+  y += 18;
+  textoPdf(doc, "www.planosdesaudedorio.com.br · WhatsApp (21) 96584-7282",
+    M, y + 11, 10, false, PDF_SUAVE);
+  y += 22;
+  var contatoTexto = "Quer ajustar a cotação? Se preferir outra operadora, outro plano, " +
+    "outra coparticipação ou incluir mais vidas, peça uma nova versão — enviamos neste " +
+    "mesmo modelo, para você comparar com clareza.";
+  var contatoLinhas = quebrarTextoPdf(contatoTexto, LARG - 28, 10.5, false);
+  var alturaContato = contatoLinhas.length * 14.5 + 24;
+  espaco(alturaContato + 10);
+  retanguloPdf(doc, M, y, LARG, alturaContato, PDF_AZUL_CLARO, PDF_LINHA, 1.2, 10);
+  contatoLinhas.forEach(function(l, k){
+    textoPdf(doc, l, M + 14, y + 22 + k * 14.5, 10.5, false, PDF_AZUL);
+  });
+  y += alturaContato;
+  return finalizarPdf(doc);
+}
+function carregarImagemPdf(src, larguraMax){
+  return new Promise(function(resolve){
+    if(!src){ resolve(null); return; }
+    var img = new Image();
+    img.onload = function(){
+      try{
+        var escala = Math.min(1, larguraMax / img.naturalWidth);
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * escala));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * escala));
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(function(blob){
+          if(!blob){ resolve(null); return; }
+          blob.arrayBuffer().then(function(buf){
+            resolve({bytes:new Uint8Array(buf), w:canvas.width, h:canvas.height});
+          }, function(){ resolve(null); });
+        }, "image/jpeg", 0.92);
+      }catch(e){ resolve(null); }
+    };
+    img.onerror = function(){ resolve(null); };
+    img.src = src;
+  });
+}
+function dadosPdfAtual(){
+  if(!envioAtual) return null;
+  var cliente = $("cliente").value.trim();
+  var base = {
+    cliente:cliente, cidade:cidade(), modalidade:catNome(),
+    profissao:estado.cat === "adesao" ? $("profissao").value.trim() : "",
+    vidasTexto:vidasTexto(), totalVidas:totalVidas(),
+    dataTexto:new Date().toLocaleDateString("pt-BR",
+      {day:"numeric", month:"long", year:"numeric"})
+  };
+  if(envioAtual.resultado){
+    var r = envioAtual.resultado, p = r.plano;
+    base.operadora = nomeOp(p.op); base.plano = p.plano; base.copart = p.copart;
+    base.vig = p.vig; base.ref = p.ref; base.nota = p.nota; base.total = r.total;
+    base.conferirMotivo = null;
+    base.linhasVidas = r.linhas;
+    base.tabelaPadrao = FAIXAS.map(function(f, i){
+      return {faixa:f.rotulo, valor:precoNaFaixa(p, f), naCotacao:estado.qtd[i] > 0};
+    });
+  } else {
+    base.operadora = nomeOp(envioAtual.op); base.plano = ""; base.copart = "";
+    base.vig = ""; base.ref = false; base.nota = ""; base.total = null;
+    base.conferirMotivo = envioAtual.conferir.motivo;
+    base.linhasVidas = FAIXAS.map(function(f, i){
+      return {qtd:estado.qtd[i], faixa:f.rotulo};
+    }).filter(function(l){ return l.qtd > 0; });
+    base.tabelaPadrao = null;
+  }
+  return base;
+}
+function nomeArquivoPdf(d){
+  var base = "cotacao-planos-de-saude-do-rio-" + d.operadora + (d.plano ? "-" + d.plano : "");
+  var slug = base.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+  return slug + ".pdf";
+}
+function gerarPdfCotacao(){
+  var d = dadosPdfAtual();
+  if(!d) return Promise.resolve(null);
+  var op = OPERADORAS.filter(function(o){ return o.nome === envioAtual.op; })[0];
+  return Promise.all([
+    carregarImagemPdf("assets/bf06b464ea67077e.png", 520),
+    carregarImagemPdf(op ? op.logo : null, 520)
+  ]).then(function(imgs){
+    var bytes = construirPdfCotacao(d, {logo:imgs[0], opLogo:imgs[1]});
+    return {blob:new Blob([bytes], {type:"application/pdf"}),
+            nome:nomeArquivoPdf(d), dados:d};
+  });
+}
+function textoCurtoPdf(){
+  var cliente = $("cliente").value.trim();
+  var linhas = ["Olá" + (cliente ? ", " + cliente : "") +
+    "! Seja muito bem-vindo(a) à Planos de Saúde do Rio.", ""];
+  if(envioAtual && envioAtual.resultado){
+    var r = envioAtual.resultado;
+    linhas.push("Segue em anexo, em PDF, a sua cotação do plano " + r.plano.plano +
+      " da " + nomeOp(r.plano.op) + ", no total de " + brl(r.total) + "/mês.");
+  } else {
+    linhas.push("Segue em anexo, em PDF, o resumo do seu pedido de cotação" +
+      (envioAtual ? " da " + nomeOp(envioAtual.op) : "") + ".");
+  }
+  linhas.push("", "Qualquer dúvida, é só responder por aqui!",
+    "Equipe Planos de Saúde do Rio");
+  return linhas.join("\n");
+}
+function mostrarStatusPdf(id, html){
+  var el = $(id);
+  if(!el) return;
+  el.innerHTML = html;
+  el.hidden = !html;
+}
+function baixarBlob(blob, nome){
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = nome;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+function acaoPdf(modo, statusId, botao){
+  if(!envioAtual){
+    mostrarStatusPdf(statusId, "Escolha primeiro a modalidade, as vidas, a operadora e o plano para gerar o PDF.");
+    return;
+  }
+  var rotuloAntes = botao ? botao.textContent : "";
+  if(botao){ botao.disabled = true; botao.textContent = "Gerando PDF…"; }
+  mostrarStatusPdf(statusId, "");
+  gerarPdfCotacao().then(function(pdf){
+    if(botao){ botao.disabled = false; botao.textContent = rotuloAntes; }
+    if(!pdf) return;
+    if(modo === "baixar"){
+      baixarBlob(pdf.blob, pdf.nome);
+      mostrarStatusPdf(statusId, "PDF baixado: <strong>" + esc(pdf.nome) +
+        "</strong>. Agora é só anexar o arquivo na conversa do cliente.");
+      return;
+    }
+    var arquivo = null;
+    try{ arquivo = new File([pdf.blob], pdf.nome, {type:"application/pdf"}); }catch(e){}
+    var podeCompartilhar = arquivo && navigator.share && navigator.canShare &&
+      navigator.canShare({files:[arquivo]});
+    if(podeCompartilhar){
+      navigator.share({files:[arquivo], title:envioAtual.assunto, text:textoCurtoPdf()})
+        .then(function(){
+          mostrarStatusPdf(statusId, "PDF compartilhado. Se precisar, toque de novo para enviar para outra pessoa.");
+        }, function(erro){
+          if(erro && erro.name === "AbortError")
+            mostrarStatusPdf(statusId, "Compartilhamento cancelado. O PDF não foi enviado.");
+          else baixarEAvisar();
+        });
+      return;
+    }
+    baixarEAvisar();
+    function baixarEAvisar(){
+      baixarBlob(pdf.blob, pdf.nome);
+      var link, rotulo;
+      if(modo === "whatsapp"){
+        link = compartilharWa(textoCurtoPdf());
+        rotulo = "Abrir o WhatsApp e anexar o PDF";
+      } else {
+        var email = statusId === "folha-status" ? $("envio-email").value.trim() : "";
+        link = "mailto:" + encodeURIComponent(email) + "?subject=" +
+          encodeURIComponent(envioAtual.assunto) + "&body=" + encodeURIComponent(textoCurtoPdf());
+        rotulo = "Abrir o e-mail e anexar o PDF";
+      }
+      mostrarStatusPdf(statusId, "PDF baixado: <strong>" + esc(pdf.nome) + "</strong>. " +
+        "Neste aparelho o anexo não vai automaticamente: abra o " +
+        (modo === "whatsapp" ? "WhatsApp" : "e-mail") +
+        ", toque em anexar e selecione o arquivo baixado. " +
+        '<a class="btn btn-verde envio-status-link" target="_blank" rel="noopener" href="' +
+        esc(link) + '">' + rotulo + "</a>");
+    }
+  }, function(){
+    if(botao){ botao.disabled = false; botao.textContent = rotuloAntes; }
+    mostrarStatusPdf(statusId, "Não consegui gerar o PDF agora. Tente de novo ou use a opção de texto abaixo.");
+  });
+}
+
 /* --- Tabelas --- */
 function renderTabelas(){
   var q = $("busca-tabela").value.trim().toLowerCase();
@@ -792,7 +1382,7 @@ function prepararEnvio(){
       return '<option value="'+i+'"'+(i===estado.envioIdx ? " selected" : "")+'>'+
         esc(nomeOp(r.plano.op)+" "+r.plano.plano+" ("+r.plano.copart+") — "+brl(r.total)+"/mês")+'</option>';
     }).join("");
-    $("envio-dica").textContent = "Escolha o plano e envie a cotação pelo WhatsApp ou por e-mail.";
+    $("envio-dica").textContent = "Escolha o plano e envie a cotação em PDF pelo WhatsApp ou por e-mail.";
   } else if(conferirAtual){
     sel.innerHTML = '<option value="0">'+esc("Pedido de cotação — "+nomeOp(conferirAtual.op)+" ("+catNome().toLowerCase()+")")+'</option>';
     $("envio-dica").textContent = conferirAtual.motivo;
@@ -805,6 +1395,9 @@ function prepararEnvio(){
 }
 function atualizarEnvio(){
   var email = $("envio-email").value.trim();
+  ["pdf-wa-btn","pdf-email-btn","pdf-baixar-btn"].forEach(function(id){
+    $(id).disabled = !envioAtual;
+  });
   if(!envioAtual){
     $("envio-email-btn").removeAttribute("href"); $("envio-email-btn").setAttribute("aria-disabled","true");
     $("envio-wa-btn").removeAttribute("href"); $("envio-wa-btn").setAttribute("aria-disabled","true");
@@ -867,6 +1460,12 @@ $("resultados").addEventListener("click", function(e){
 $("copiar-envio").addEventListener("click", function(){
   if(envioAtual) copiar(envioAtual.texto, this);
 });
+$("pdf-wa-envio").addEventListener("click", function(){ acaoPdf("whatsapp", "envio-status", this); });
+$("pdf-email-envio").addEventListener("click", function(){ acaoPdf("email", "envio-status", this); });
+$("pdf-baixar-envio").addEventListener("click", function(){ acaoPdf("baixar", "envio-status", this); });
+$("pdf-wa-btn").addEventListener("click", function(){ acaoPdf("whatsapp", "folha-status", this); });
+$("pdf-email-btn").addEventListener("click", function(){ acaoPdf("email", "folha-status", this); });
+$("pdf-baixar-btn").addEventListener("click", function(){ acaoPdf("baixar", "folha-status", this); });
 ["profissao","cliente"].forEach(function(id){
   $(id).addEventListener("input", renderResultados);
 });
