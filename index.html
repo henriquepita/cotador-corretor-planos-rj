@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Cotador do Corretor — Planos de Saúde RJ</title>
-<meta name="description" content="Ferramenta do corretor: escolha a faixa etária, os dependentes, a modalidade e a operadora para gerar o total mensal por plano, com rede credenciada opcional no compartilhamento pelo WhatsApp ou e-mail.">
+<meta name="description" content="Ferramenta do corretor: escolha a cidade no RJ, a modalidade, a quantidade de vidas por faixa etária e a operadora; depois escolha o plano com o valor mensal e envie a cotação pelo WhatsApp ou e-mail.">
 <style>
 :root{color-scheme:light dark;
 --azul:#0b3d91;--azul-vivo:#0b5ed7;--azul-claro:#e3edfb;
@@ -20,17 +20,15 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--texto);
 font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:1.45}
-.app{max-width:760px;margin:0 auto;padding:14px 14px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-.cabecalho{display:flex;gap:16px;align-items:center;margin:2px 0 14px}
-.marca{flex:none;background:#fff;border:2px solid var(--linha);border-radius:16px;
-padding:8px 12px;box-shadow:var(--sombra)}
-.marca img{display:block;width:156px;height:auto}
-h1{font-size:1.5rem;margin:2px 0 2px;line-height:1.2}
-.sub{color:var(--suave);margin:0;font-size:.98rem}
-@media(max-width:560px){.cabecalho{gap:12px}.marca{padding:6px 8px;border-radius:14px}
-.marca img{width:122px}h1{font-size:1.22rem}.sub{font-size:.9rem}}
+.app{max-width:760px;margin:0 auto;padding:14px 14px calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.cabecalho{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin:4px 0 16px}
+.marca{background:#fff;border:2px solid var(--linha);border-radius:20px;padding:14px 26px;box-shadow:var(--sombra)}
+.marca img{display:block;width:min(300px,74vw);height:auto}
+h1{font-size:1.42rem;margin:4px 0 0;line-height:1.2}
+.sub{color:var(--suave);margin:0;font-size:.98rem;max-width:560px}
+@media(max-width:560px){.marca{padding:10px 18px}.marca img{width:min(260px,72vw)}h1{font-size:1.28rem}.sub{font-size:.92rem}}
 .secao{background:var(--card);border:2px solid var(--linha);border-radius:var(--raio);
-padding:16px;margin:0 0 14px;box-shadow:var(--sombra)}
+padding:16px;margin:0 0 14px;box-shadow:var(--sombra);scroll-margin-top:12px}
 .secao h2{font-size:1.12rem;margin:0 0 12px;display:flex;align-items:center;gap:10px}
 .passo{flex:none;width:30px;height:30px;border-radius:50%;background:var(--azul);color:#fff;
 font-weight:900;display:flex;align-items:center;justify-content:center;font-size:.95rem}
@@ -39,53 +37,69 @@ label.campo span{display:block;margin-bottom:6px}
 input,select{font:inherit;font-weight:600;width:100%;min-height:54px;padding:12px 14px;
 border:2px solid var(--linha);border-radius:14px;background:var(--card);color:var(--texto)}
 input:focus,select:focus{outline:3px solid rgba(11,94,215,.35);border-color:var(--azul-vivo)}
-.vidas{display:grid;gap:10px}
-.vida{display:flex;gap:10px;align-items:end}
-.vida label{flex:1;font-weight:800}
-.vida label span{display:block;margin-bottom:6px}
-.vida input{text-align:center;font-size:1.25rem;font-weight:800}
-.remover{flex:none;width:54px;height:54px;border-radius:14px;border:2px solid var(--linha);
-background:var(--card);color:#c0392b;font-size:1.3rem;font-weight:900;cursor:pointer}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.duo{grid-template-columns:1fr}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;
 padding:12px 18px;border-radius:14px;font-weight:800;font-size:1rem;text-decoration:none;
-border:2px solid transparent;cursor:pointer;text-align:center;line-height:1.25}
+border:2px solid transparent;cursor:pointer;text-align:center;line-height:1.25;font:inherit}
 .btn-verde{background:var(--verde-vivo);color:#fff}
 .btn-azul{background:var(--azul);color:#fff}
 .btn-contorno{background:var(--card);color:var(--azul-vivo);border-color:var(--linha)}
 .btn-largo{width:100%;margin-top:12px}
+.btn[aria-disabled="true"]{opacity:.5;pointer-events:none}
+.btn:disabled{opacity:.5;cursor:default}
 .segmento{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.segmento button{min-height:58px;border-radius:14px;border:2px solid var(--linha);background:var(--card);
+.segmento button{min-height:62px;border-radius:14px;border:2px solid var(--linha);background:var(--card);
 color:var(--texto);font:inherit;font-weight:800;font-size:.95rem;padding:8px 4px;cursor:pointer;line-height:1.2}
+.segmento button small{display:block;font-weight:700;font-size:.78rem;opacity:.82;margin-top:2px}
 .segmento button[aria-pressed="true"]{background:var(--azul);border-color:var(--azul);color:#fff}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:520px){.duo{grid-template-columns:1fr}}
+.resumo{color:var(--suave);font-weight:700;margin:0 0 12px}
+.rotulo-grupo{font-weight:900;margin:14px 0 4px;font-size:1.02rem}
+.dica{color:var(--suave);font-weight:600;font-size:.94rem;margin:0 0 12px}
 .aviso{background:var(--amarelo-bg);border:1.5px solid var(--amarelo-linha);color:var(--amarelo);
-border-radius:12px;padding:10px 12px;font-weight:700;font-size:.95rem;margin:0 0 12px}
+border-radius:12px;padding:10px 12px;font-weight:700;font-size:.95rem;margin:12px 0 0}
+.ops-vazio{border:2px dashed var(--linha);border-radius:16px;padding:22px 16px;text-align:center;
+color:var(--suave);font-weight:700;margin:0}
+.ops-vazio strong{display:block;color:var(--texto);font-size:1.05rem;margin-bottom:4px}
+
+/* Quantidade de vidas por faixa etária */
+.qtd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px}
+.qtd-celula{display:block;border:2px solid var(--linha);border-radius:16px;padding:10px;background:var(--card)}
+.qtd-celula span{display:block;font-weight:900;font-size:.92rem;line-height:1.2;margin-bottom:8px;text-align:center}
+.qtd-celula select{text-align:center;font-size:1.25rem;font-weight:900;min-height:52px;padding:8px 4px}
+.qtd-celula small{display:block;text-align:center;color:var(--suave);font-weight:700;margin-top:6px;font-size:.8rem}
+.qtd-celula.ativa{border-color:var(--verde-vivo);background:var(--verde-claro)}
+.qtd-celula.ativa small{color:var(--verde)}
+.total-vidas{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+border:2px solid var(--azul-claro);background:var(--azul-claro);border-radius:16px;padding:12px 14px;margin-top:12px}
+.total-vidas strong{font-size:1.08rem}
+.total-vidas .btn{min-height:46px;padding:8px 14px}
+
+/* Operadoras em quadrantes (escolha única) */
 .ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .op{border:2px solid var(--linha);border-radius:16px;background:var(--card);padding:10px 8px;
-min-height:96px;cursor:pointer;font:inherit;color:var(--texto);position:relative}
+min-height:104px;cursor:pointer;font:inherit;color:var(--texto);position:relative}
 .op .logo{height:44px;display:flex;align-items:center;justify-content:center;background:#fff;
 border-radius:10px;padding:5px;margin-bottom:8px}
 .op .logo img{max-width:100%;max-height:34px;object-fit:contain}
-.op .logo .nome-logo{font-weight:900;color:var(--azul);font-size:.92rem;line-height:1.15}
 .op strong{display:block;font-size:.9rem;line-height:1.2}
+.op small{display:block;color:var(--suave);font-weight:700;font-size:.76rem;line-height:1.25;margin-top:3px}
 .op[aria-pressed="true"]{border-color:var(--verde-vivo);background:var(--verde-claro)}
+.op[aria-pressed="true"] small{color:var(--verde)}
 .op[aria-pressed="true"]::after{content:"✓";position:absolute;top:6px;right:6px;width:24px;height:24px;
 border-radius:50%;background:var(--verde-vivo);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:.85rem}
-.ops-acoes{display:flex;gap:8px;margin-top:12px}
-.ops-acoes .btn{flex:1;min-height:48px}
+
+/* Planos e valores */
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .chips button{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--linha);
 background:var(--card);color:var(--texto);font:inherit;font-weight:800;font-size:.92rem;cursor:pointer}
 .chips button[aria-pressed="true"]{background:var(--azul);border-color:var(--azul);color:#fff}
-.resumo{color:var(--suave);font-weight:700;margin:0 0 12px}
 .resultado{border:2px solid var(--linha);border-radius:16px;padding:14px;margin:0 0 12px;background:var(--card)}
-.resultado.topo{border-color:var(--verde-vivo)}
+.resultado.escolhido{border-color:var(--verde-vivo);background:var(--verde-claro)}
 .res-cab{display:flex;gap:12px;align-items:center}
 .res-logo{flex:none;width:92px;height:52px;background:#fff;border-radius:10px;display:flex;
 align-items:center;justify-content:center;padding:5px;border:1.5px solid var(--linha)}
 .res-logo img{max-width:100%;max-height:42px;object-fit:contain}
-.res-logo .nome-logo{font-weight:900;color:var(--azul);font-size:.85rem;text-align:center;line-height:1.15}
 .res-cab h3{margin:0;font-size:1.05rem;line-height:1.25}
 .res-cab .op-nome{color:var(--suave);font-weight:700;font-size:.92rem}
 .selos{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
@@ -93,7 +107,7 @@ align-items:center;justify-content:center;padding:5px;border:1.5px solid var(--l
 background:var(--azul-claro);color:var(--azul-vivo)}
 .selo.verde{background:var(--verde-claro);color:var(--verde)}
 .selo.amarelo{background:var(--amarelo-bg);color:var(--amarelo)}
-.total{display:flex;align-items:baseline;gap:8px;margin:6px 0 2px}
+.total{display:flex;align-items:baseline;gap:8px;margin:6px 0 2px;flex-wrap:wrap}
 .total strong{font-size:1.9rem;line-height:1;color:var(--azul)}
 @media (prefers-color-scheme:dark){.total strong{color:#7db3f5}}
 .total span{color:var(--suave);font-weight:700}
@@ -102,32 +116,20 @@ background:var(--azul-claro);color:var(--azul-vivo)}
 .pessoas b{white-space:nowrap}
 .nota{color:var(--suave);font-size:.92rem;margin:6px 0}
 .vig{color:var(--suave);font-size:.88rem;font-weight:700;margin:6px 0}
-.res-acoes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
-.res-acoes .btn{min-width:0;max-width:100%;overflow-wrap:anywhere}
-button.btn{font:inherit}
-.res-acoes .btn{min-height:50px;padding:10px 8px;font-size:.95rem}
-.res-acoes .btn-pdf{grid-column:1/-1;min-height:44px}
-.conferir{border-style:dashed}
 .vazio{color:var(--suave);font-weight:700;text-align:center;padding:18px 8px}
-.rede-nota{color:var(--suave);font-weight:600;font-size:.94rem;margin:0 0 12px}
-.rede-op{border:2px solid var(--linha);border-radius:16px;margin:0 0 10px;background:var(--card)}
-.rede-op summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;
-padding:10px 12px;min-height:64px}
-.rede-op summary::-webkit-details-marker{display:none}
-.rede-op summary::after{content:"▾";margin-left:auto;color:var(--azul-vivo);font-size:1.3rem;font-weight:900}
-.rede-op[open] summary::after{content:"▴"}
-.rede-logo{flex:none;width:84px;height:46px;background:#fff;border:1.5px solid var(--linha);
-border-radius:10px;display:flex;align-items:center;justify-content:center;padding:4px}
-.rede-logo img{max-width:100%;max-height:38px;object-fit:contain}
-.rede-logo .nome-logo{font-weight:900;color:var(--azul);font-size:.8rem;text-align:center;line-height:1.15}
-.rede-op-nome{font-weight:900;line-height:1.2}
-.rede-op-nome small{display:block;color:var(--suave);font-weight:700;font-size:.85rem}
-.rede-corpo{padding:0 14px 8px}
-.rede-plano{border-top:1px dashed var(--linha);padding:10px 0;border-radius:8px}
-.rede-plano.destaque{background:var(--verde-claro);padding-left:8px;padding-right:8px}
-.rede-plano-cab{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.rede-plano-cab strong{margin-right:2px}
-.rede-plano p{margin:4px 0 0;color:var(--suave);font-size:.95rem}
+.conferir{border-style:dashed}
+
+/* Envio */
+.envio-box{border:2px solid var(--verde-vivo);background:var(--verde-claro);border-radius:16px;
+padding:14px;margin:14px 0 0;scroll-margin-top:12px}
+.envio-box h3{margin:0 0 4px;font-size:1.05rem}
+.envio-box .resumo{margin:0;color:var(--texto)}
+.envio-acoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.envio-acoes .btn{min-height:54px;padding:10px 6px;font-size:.95rem;min-width:0;overflow-wrap:anywhere}
+.envio-dica-wa{color:var(--suave);font-weight:700;font-size:.92rem;margin:10px 0 0;text-align:center}
+@media(max-width:430px){.envio-acoes{grid-template-columns:1fr 1fr}.envio-acoes .btn:first-child{grid-column:1/-1}}
+
+/* Tabelas */
 .busca{margin-bottom:12px}
 .tabela-linha{display:flex;gap:10px;align-items:center;justify-content:space-between;
 border-top:1px dashed var(--linha);padding:11px 0}
@@ -141,65 +143,21 @@ details.secao summary::after{content:"▾";margin-left:auto;color:var(--azul-viv
 details.secao[open] summary::after{content:"▴"}
 details.secao .corpo{margin-top:14px}
 .rodape{color:var(--suave);font-size:.9rem;text-align:center;margin:6px 0 0}
-.rede-plano-det{border-top:1px dashed var(--linha);padding:6px 0;border-radius:8px}
-.rede-plano-det summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 4px;min-height:48px}
-.rede-plano-det summary::-webkit-details-marker{display:none}
-.rede-plano-det summary::after{content:"▾";margin-left:auto;color:var(--azul-vivo);font-size:1.2rem;font-weight:900}
-.rede-plano-det[open] summary::after{content:"▴"}
-.rede-plano-det.destaque{background:var(--verde-claro);padding-left:8px;padding-right:8px}
-.contagem{color:var(--suave);font-weight:700;font-size:.9rem}
-.prestadores{margin:4px 0 8px}
-.prestadores h4{margin:12px 0 6px;font-size:.98rem;color:var(--azul)}
-@media (prefers-color-scheme:dark){.prestadores h4{color:#7db3f5}}
-.prestador{padding:7px 0;border-top:1px solid var(--linha);font-size:.95rem;line-height:1.35}
-.prestador .tipo{font-size:.72rem;font-weight:900;padding:2px 8px;border-radius:999px;background:var(--azul-claro);color:var(--azul-vivo);margin-right:6px;white-space:nowrap}
-.prestador .onde{display:block;color:var(--suave);font-size:.85rem;font-weight:600}
-.legenda{color:var(--suave);font-size:.88rem;margin:10px 0 0}
 
-/* --- Triagem, menu inferior e envio (edit 13/12/2026) --- */
-.app{padding-bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-.cabecalho{flex-direction:column;text-align:center;gap:8px;margin:4px 0 16px}
-.marca{padding:14px 26px;border-radius:20px}
-.marca img{width:min(300px,74vw)}
-.cabecalho h1{font-size:1.42rem;margin:4px 0 0}
-.cabecalho .sub{max-width:520px}
-@media(max-width:560px){.marca{padding:10px 18px}.marca img{width:min(260px,72vw)}.cabecalho h1{font-size:1.28rem}}
-.rotulo-grupo{font-weight:900;margin:0 0 8px}
-.segmento button small{display:block;font-weight:700;font-size:.78rem;opacity:.82;margin-top:2px}
-.vida select{font-size:1.08rem;font-weight:800}
-.caixa-marcar{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--linha);
-border-radius:14px;padding:13px 14px;margin:14px 0 0;cursor:pointer;background:var(--card)}
-.caixa-marcar input{flex:none;width:28px;height:28px;min-height:28px;margin:2px 0 0;padding:0;
-accent-color:var(--verde-vivo);cursor:pointer}
-.caixa-marcar strong{display:block;line-height:1.25}
-.caixa-marcar small{display:block;color:var(--suave);font-weight:600;margin-top:2px;line-height:1.35}
-.caixa-marcar:has(input:checked){border-color:var(--verde-vivo);background:var(--verde-claro)}
-#area-dependentes{margin-top:12px}
-.op small{display:block;color:var(--suave);font-weight:700;font-size:.76rem;line-height:1.25;margin-top:3px}
-.op[aria-pressed="true"] small{color:var(--verde)}
-.envio-box{border:2px solid var(--azul-claro);background:var(--azul-claro);border-radius:16px;
-padding:12px;margin:0 0 14px}
-.envio-box .caixa-marcar{margin:0;background:var(--card)}
-.envio-acoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-.envio-acoes .btn{min-height:52px;padding:10px 6px;font-size:.94rem;min-width:0;overflow-wrap:anywhere}
-.res-acoes{grid-template-columns:repeat(3,minmax(0,1fr))}
-.res-acoes .btn{padding:10px 4px;font-size:.92rem}
-.res-acoes .btn-rede{grid-column:span 2}
-.res-acoes .btn-rede-cheia{grid-column:1/-1}
-.res-acoes .btn-pdf{grid-column:auto}
+/* Menu inferior e folha */
 .menu-inferior{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:40;
-width:min(760px,100%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+width:min(760px,100%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
 background:var(--card);border-top:2px solid var(--linha);
 box-shadow:0 -8px 24px rgba(4,38,94,.14);
 padding:8px 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .menu-inferior button{border:0;background:transparent;color:var(--suave);font:inherit;
-font-weight:800;font-size:.8rem;line-height:1.15;padding:6px 2px;border-radius:12px;cursor:pointer;
+font-weight:800;font-size:.82rem;line-height:1.15;padding:6px 2px;border-radius:12px;cursor:pointer;
 display:flex;flex-direction:column;align-items:center;gap:4px;min-height:58px;justify-content:center}
 .menu-inferior button svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;
 stroke-linecap:round;stroke-linejoin:round}
 .menu-inferior button:active,.menu-inferior button.ativo{color:var(--azul-vivo);background:var(--azul-claro)}
-.menu-inferior button[data-nav="email"]{color:var(--verde)}
-.menu-inferior button[data-nav="email"]:active{background:var(--verde-claro)}
+.menu-inferior button[data-nav="enviar"]{color:var(--verde)}
+.menu-inferior button[data-nav="enviar"]:active{background:var(--verde-claro)}
 .folha-fundo{position:fixed;inset:0;z-index:50;background:rgba(4,24,54,.55);
 display:flex;align-items:flex-end;justify-content:center}
 .folha{background:var(--card);color:var(--texto);width:min(640px,100%);max-height:88vh;overflow:auto;
@@ -218,30 +176,14 @@ color:var(--texto);font:inherit;padding:14px;cursor:pointer;min-height:64px}
 .folha-opcoes button[aria-pressed="true"]{border-color:var(--azul);background:var(--azul-claro)}
 .folha-ops{display:grid;gap:8px}
 .folha-op{display:flex;align-items:center;gap:12px;border:2px solid var(--linha);border-radius:14px;
-padding:8px 12px;cursor:pointer;min-height:60px}
-.folha-op:has(input:checked){border-color:var(--verde-vivo);background:var(--verde-claro)}
-.folha-op input{flex:none;width:26px;height:26px;min-height:26px;margin:0;padding:0;accent-color:var(--verde-vivo)}
-.folha-op .rede-logo{width:76px;height:42px}
+padding:8px 12px;cursor:pointer;min-height:62px;background:var(--card);color:var(--texto);font:inherit;text-align:left;width:100%}
+.folha-op[aria-pressed="true"]{border-color:var(--verde-vivo);background:var(--verde-claro)}
+.folha-op .rede-logo{flex:none;width:84px;height:46px;background:#fff;border:1.5px solid var(--linha);
+border-radius:10px;display:flex;align-items:center;justify-content:center;padding:4px}
+.folha-op .rede-logo img{max-width:100%;max-height:38px;object-fit:contain}
 .folha-op strong{flex:1;line-height:1.2}
 .folha-op small{display:block;color:var(--suave);font-weight:700}
-.envio-acoes-folha{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:430px){.envio-acoes{grid-template-columns:1fr 1fr}.envio-acoes .btn:first-child{grid-column:1/-1}
-.envio-acoes-folha{grid-template-columns:1fr 1fr}.envio-acoes-folha .btn:first-child{grid-column:1/-1}}
 @media print{.menu-inferior,.folha-fundo{display:none!important}.app{padding-bottom:20px}}
-
-
-/* --- Fluxo sem sugestão + operadoras por modalidade (edit 13/12/2026) --- */
-.ops-vazio{border:2px dashed var(--linha);border-radius:16px;padding:22px 16px;text-align:center;
-color:var(--suave);font-weight:700;margin:0}
-.ops-vazio strong{display:block;color:var(--texto);font-size:1.05rem;margin-bottom:4px}
-.msg-empresarial{border:2px solid var(--verde-vivo);background:var(--verde-claro);border-radius:16px;
-padding:16px;margin:0 0 12px}
-.msg-empresarial p{margin:0;font-size:1.08rem;font-weight:800;line-height:1.45}
-.msg-empresarial .nota{font-weight:700}
-.aviso-empresarial{background:var(--verde-claro);border:1.5px solid var(--verde-vivo);color:var(--texto);
-border-radius:12px;padding:12px 14px;font-weight:800;margin:12px 0 0;line-height:1.45}
-.btn[aria-disabled="true"]{opacity:.5;pointer-events:none}
-.envio-dica-wa{color:var(--suave);font-weight:700;font-size:.92rem;margin:10px 0 0;text-align:center}
 </style>
 </head>
 <body>
@@ -249,29 +191,14 @@ border-radius:12px;padding:12px 14px;font-weight:800;margin:12px 0 0;line-height
   <header class="cabecalho">
     <div class="marca"><img src="assets/bf06b464ea67077e.png" alt="Planos de Saúde do Rio" width="418" height="235"></div>
     <h1>Cotador do corretor</h1>
-    <p class="sub">Escolha a faixa etária, a modalidade e a operadora — o total mensal aparece com a rede credenciada opcional para compartilhar.</p>
+    <p class="sub">Escolha a cidade, a modalidade e a quantidade de vidas por faixa etária. Depois toque na operadora, escolha o plano com o valor e envie pelo WhatsApp ou e-mail.</p>
   </header>
 
-  <section class="secao" aria-labelledby="t1" id="secao-triagem">
-    <h2 id="t1"><span class="passo">1</span> Faixa etária</h2>
-
-    <div class="vidas" id="vidas"></div>
-
-    <label class="caixa-marcar" for="tem-dependentes">
-      <input type="checkbox" id="tem-dependentes">
-      <span><strong>Vai haver dependentes no plano?</strong><small>Marque para adicionar cônjuge, filhos ou sócio, cada um na sua faixa etária.</small></span>
-    </label>
-    <div id="area-dependentes" hidden>
-      <div class="vidas" id="dependentes"></div>
-      <button type="button" class="btn btn-contorno btn-largo" id="add-vida">+ Adicionar dependente</button>
-    </div>
-
-    <div class="duo" style="margin-top:14px">
+  <section class="secao" aria-labelledby="t1" id="secao-cidade">
+    <h2 id="t1"><span class="passo">1</span> Cidade onde mora</h2>
+    <div class="duo">
       <label class="campo"><span>Cidade ou bairro onde mora</span>
-        <input id="cidade-bairro" type="text" placeholder="Ex.: Nova Iguaçu, Barra da Tijuca, Niterói…" autocomplete="off">
-      </label>
-      <label class="campo"><span>Região (RJ ou outro)</span>
-        <select id="regiao"></select>
+        <select id="cidade-bairro" aria-label="Cidade onde mora, no estado do Rio de Janeiro"></select>
       </label>
       <label class="campo"><span>Nome do cliente (opcional)</span>
         <input id="cliente" type="text" placeholder="Para a mensagem de envio" autocomplete="off">
@@ -284,76 +211,59 @@ border-radius:12px;padding:12px 14px;font-weight:800;margin:12px 0 0;line-height
     <div class="segmento" id="categorias" role="group" aria-label="Modalidade de contratação">
       <button type="button" data-cat="individual" aria-pressed="false">Individual<small>Titular e dependentes</small></button>
       <button type="button" data-cat="adesao" aria-pressed="false">Coletivo por adesão<small>Entidade / profissão</small></button>
-      <button type="button" data-cat="empresarial" aria-pressed="false">Empresarial / MEI<small>A partir de 2 vidas</small></button>
+      <button type="button" data-cat="empresarial" aria-pressed="false">Empresarial / MEI<small>A partir de 2 ou 3 vidas</small></button>
     </div>
-    <p class="resumo" id="modalidade-dica">Escolha a modalidade para ver as operadoras dela no passo seguinte.</p>
+    <p class="resumo" id="modalidade-dica">Escolha a modalidade para informar a quantidade de vidas por faixa etária e ver as operadoras dela.</p>
     <label class="campo" id="campo-profissao" hidden><span>Profissão (adesão)</span>
       <input id="profissao" type="text" placeholder="Ex.: professor, servidor, liberal…" autocomplete="off">
     </label>
-    <p class="aviso" id="aviso-mei" hidden>Empresarial/MEI costuma exigir a partir de 2 vidas. Marque a caixa de dependentes no passo 1 e adicione o dependente ou sócio.</p>
-    <p class="aviso-empresarial" id="aviso-empresarial" hidden>Estaremos retornando em breve sua cotação e talvez precisemos de mais informações para finalizar sua cotação empresarial.</p>
+
+    <p class="ops-vazio" id="vidas-vazio"><strong>Quantidade de vidas por faixa etária</strong>Escolha primeiro a modalidade acima: as caixas de quantidade aparecem aqui, na guia da modalidade escolhida.</p>
+
+    <div id="area-vidas" hidden>
+      <p class="rotulo-grupo" id="vidas-titulo">Quantidade de vidas por faixa etária</p>
+      <p class="dica" id="vidas-dica">Informe quantas vidas entrarão no plano em cada faixa etária. Deixe 0 nas faixas sem vidas.</p>
+      <div class="qtd-grid" id="qtd-grid"></div>
+      <div class="total-vidas">
+        <strong id="total-vidas">Total: 0 vida(s)</strong>
+        <button type="button" class="btn btn-contorno" id="limpar-vidas">Limpar quantidades</button>
+      </div>
+      <p class="aviso" id="aviso-vidas" hidden></p>
+    </div>
   </section>
 
   <section class="secao" aria-labelledby="t3" id="secao-operadoras">
     <h2 id="t3"><span class="passo">3</span> Operadora</h2>
     <p class="resumo" id="ops-resumo"></p>
     <div class="ops" id="ops"></div>
-    <div class="ops-acoes" id="ops-acoes" hidden>
-      <button type="button" class="btn btn-contorno" id="ops-todas">Marcar todas</button>
-      <button type="button" class="btn btn-contorno" id="ops-limpar">Limpar</button>
-    </div>
   </section>
 
-  <section class="secao" aria-labelledby="t4r" id="secao-resultado">
-    <h2 id="t4r"><span class="passo">4</span> Resultado e envio</h2>
-
-    <div class="envio-box" id="envio-box">
-      <label class="caixa-marcar caixa-envio" for="incluir-rede" id="label-incluir-rede">
-        <input type="checkbox" id="incluir-rede">
-        <span><strong>Incluir a rede credenciada no envio</strong><small id="incluir-rede-dica">Desmarcado: envia só o valor. Marcado: envia o valor junto com a rede do plano, por região, com os hospitais da região do cliente.</small></span>
-      </label>
-      <div class="envio-acoes">
-        <button type="button" class="btn btn-azul" id="copiar-tudo">Copiar comparativo</button>
-        <a class="btn btn-verde" id="wa-tudo" target="_blank" rel="noopener">Compartilhar no WhatsApp</a>
-        <a class="btn btn-contorno" id="email-tudo">E-mail</a>
-      </div>
-      <p class="envio-dica-wa">No WhatsApp, você escolhe para quem enviar a cotação — nenhum número vem preenchido.</p>
-    </div>
-
-    <div class="chips" id="filtro-copart" role="group" aria-label="Filtrar por coparticipação">
+  <section class="secao" aria-labelledby="t4" id="secao-plano">
+    <h2 id="t4"><span class="passo">4</span> Plano desejado e valor</h2>
+    <div class="chips" id="filtro-copart" role="group" aria-label="Filtrar por coparticipação" hidden>
       <button type="button" data-cop="" aria-pressed="true">Todas</button>
       <button type="button" data-cop="Sem coparticipação" aria-pressed="false">Sem copart.</button>
       <button type="button" data-cop="Copart Parcial" aria-pressed="false">Copart. parcial</button>
       <button type="button" data-cop="Copart Total" aria-pressed="false">Copart. total</button>
       <button type="button" data-cop="Com coparticipação" aria-pressed="false">Com copart.</button>
     </div>
-    <div class="chips" id="ordenar" role="group" aria-label="Ordenar resultado">
-      <button type="button" data-ord="menor" aria-pressed="true">Menor total</button>
-      <button type="button" data-ord="operadora" aria-pressed="false">Por operadora</button>
-    </div>
     <p class="resumo" id="resumo"></p>
     <div id="resultados"></div>
-  </section>
 
-  <section class="secao" aria-labelledby="t4" id="secao-rede">
-    <h2 id="t4"><span class="passo">5</span> Rede credenciada, operadora por operadora</h2>
-    <p class="rede-nota">Toque numa operadora para abrir os planos dela, um a um. Rede extraída do <strong>Simulador Online em 13/12/2026</strong>, separada por operadora, plano e região do RJ (hospitais, clínicas e laboratórios). Todas as operadoras estão aqui, uma a uma, com os planos do simulador. Unimed Regional Fluminense atualizada por plano (Estilo/Estilo Plus Flex, Uni Fácil Regional/Estadual e linha AD Qualicorp). Uni Fácil Nacional (enfermaria/apartamento) não veio nos PDFs do simulador e não tem plano correspondente no cotador — conferir, sem rede associada. Hapvida Smart 400 e Cemeru Fit também seguem como conferir. Contagens de prestadores únicos listados, após deduplicação. Confira a rede na contratação.</p>
-    <label class="campo busca"><span>Buscar hospital, clínica, laboratório ou cidade</span>
-      <input id="busca-rede" type="search" placeholder="Ex.: Hospital Badim, Barra, Nova Iguaçu…" autocomplete="off">
-    </label>
-    <div class="chips" id="tipos-rede" role="group" aria-label="Tipo de prestador">
-      <button type="button" data-tipo="" aria-pressed="true">Todos</button>
-      <button type="button" data-tipo="Hospitais" aria-pressed="false">Hospitais</button>
-      <button type="button" data-tipo="Clínicas" aria-pressed="false">Clínicas</button>
-      <button type="button" data-tipo="Laboratórios" aria-pressed="false">Laboratórios</button>
+    <div class="envio-box" id="envio-box" hidden>
+      <h3 id="envio-titulo">Enviar cotação</h3>
+      <p class="resumo" id="envio-resumo"></p>
+      <div class="envio-acoes">
+        <a class="btn btn-verde" id="wa-envio" target="_blank" rel="noopener">Compartilhar no WhatsApp</a>
+        <a class="btn btn-azul" id="email-envio">Enviar por e-mail</a>
+        <button type="button" class="btn btn-contorno" id="copiar-envio">Copiar cotação</button>
+      </div>
+      <p class="envio-dica-wa">No WhatsApp, você escolhe para quem enviar a cotação — nenhum número vem preenchido.</p>
     </div>
-    <div class="chips" id="regioes-rede" role="group" aria-label="Região da rede credenciada"></div>
-    <div id="rede"></div>
-    <p class="legenda">Códigos do simulador: H internação · PS pronto-socorro · PSA PS adulto · PSI PS infantil · PSO PS ortopédico · M maternidade · PA pronto atendimento · AMB ambulatório · *NE atendimento não especificado pela operadora.</p>
   </section>
 
   <details class="secao" id="secao-tabelas">
-    <summary><span class="passo">6</span> Tabelas em PDF</summary>
+    <summary><span class="passo">5</span> Tabelas em PDF</summary>
     <div class="corpo">
       <label class="campo busca"><span>Buscar tabela</span>
         <input id="busca-tabela" type="search" placeholder="Ex.: Amil, MEI, Qualicorp…" autocomplete="off">
@@ -362,7 +272,7 @@ border-radius:12px;padding:12px 14px;font-weight:800;margin:12px 0 0;line-height
     </div>
   </details>
 
-  <p class="rodape">Valores das tabelas atuais do site/app Planos de Saúde do Rio. Preço final, rede e carências confirmados na cotação.</p>
+  <p class="rodape">Valores das tabelas atuais do site/app Planos de Saúde do Rio. Preço final e carências confirmados na cotação.</p>
 </main>
 
 <nav class="menu-inferior" aria-label="Menu do cotador">
@@ -374,13 +284,9 @@ border-radius:12px;padding:12px 14px;font-weight:800;margin:12px 0 0;line-height
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
     <span>Categoria</span>
   </button>
-  <button type="button" data-nav="rede">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h3a1 1 0 0 1 1 1v11"/><path d="M2 21h20"/><path d="M10 7v6M7 10h6"/></svg>
-    <span>Rede credenciada</span>
-  </button>
-  <button type="button" data-nav="email">
+  <button type="button" data-nav="enviar">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-    <span>Enviar e-mail</span>
+    <span>Enviar cotação</span>
   </button>
 </nav>
 
@@ -392,40 +298,30 @@ border-radius:12px;padding:12px 14px;font-weight:800;margin:12px 0 0;line-height
     </div>
 
     <div class="folha-corpo" id="folha-categoria" hidden>
-      <p class="folha-dica">Escolha a modalidade: as operadoras dela aparecem no passo 3.</p>
+      <p class="folha-dica">Escolha a modalidade: as caixas de quantidade de vidas por faixa etária e as operadoras dela aparecem em seguida.</p>
       <div class="folha-opcoes" id="folha-categorias">
         <button type="button" data-cat="individual" aria-pressed="false"><strong>Individual</strong><small>Pessoa física — titular e dependentes</small></button>
         <button type="button" data-cat="adesao" aria-pressed="false"><strong>Coletivo por adesão</strong><small>Via entidade de classe ou profissão</small></button>
-        <button type="button" data-cat="empresarial" aria-pressed="false"><strong>Empresarial / MEI</strong><small>MEI ou empresa, a partir de 2 vidas</small></button>
+        <button type="button" data-cat="empresarial" aria-pressed="false"><strong>Empresarial / MEI</strong><small>MEI ou empresa, a partir de 2 ou 3 vidas</small></button>
       </div>
-      <button type="button" class="btn btn-azul btn-largo" data-ir="secao-operadoras">Ver as operadoras</button>
     </div>
 
     <div class="folha-corpo" id="folha-operadoras" hidden>
-      <p class="folha-dica" id="folha-ops-dica">Marque as operadoras que quer cotar nesta modalidade.</p>
+      <p class="folha-dica" id="folha-ops-dica">Toque na operadora para ver os planos dela com os valores.</p>
       <div class="folha-ops" id="folha-ops"></div>
-      <div class="ops-acoes" id="folha-ops-acoes">
-        <button type="button" class="btn btn-contorno" id="folha-ops-todas">Marcar todas</button>
-        <button type="button" class="btn btn-contorno" id="folha-ops-limpar">Limpar</button>
-      </div>
-      <button type="button" class="btn btn-azul btn-largo" data-ir="secao-resultado">Ver resultado</button>
     </div>
 
     <div class="folha-corpo" id="folha-enviar" hidden>
-      <p class="folha-dica" id="envio-dica">Escolha o plano e como enviar: só o valor, ou o valor junto com a rede credenciada.</p>
+      <p class="folha-dica" id="envio-dica">Escolha o plano e envie a cotação pelo WhatsApp ou por e-mail.</p>
       <label class="campo"><span>Plano da cotação</span>
         <select id="envio-plano"></select>
       </label>
-      <label class="caixa-marcar caixa-envio" for="envio-incluir-rede" id="label-envio-rede">
-        <input type="checkbox" id="envio-incluir-rede">
-        <span><strong>Enviar valor + rede credenciada</strong><small>Desmarcado, vai só o valor. Marcado, vai o valor e a rede do plano por região, com os hospitais da região do cliente.</small></span>
-      </label>
-      <label class="campo" style="margin-top:12px"><span>E-mail do cliente (opcional)</span>
+      <label class="campo"><span>E-mail do cliente (opcional)</span>
         <input id="envio-email" type="email" placeholder="cliente@email.com" autocomplete="off">
       </label>
-      <div class="envio-acoes envio-acoes-folha">
-        <a class="btn btn-azul" id="envio-email-btn">Enviar por e-mail</a>
+      <div class="envio-acoes">
         <a class="btn btn-verde" id="envio-wa-btn" target="_blank" rel="noopener">Compartilhar no WhatsApp</a>
+        <a class="btn btn-azul" id="envio-email-btn">Enviar por e-mail</a>
         <button type="button" class="btn btn-contorno" id="envio-copiar">Copiar</button>
       </div>
       <p class="envio-dica-wa">No WhatsApp, você escolhe para quem enviar a cotação — nenhum número vem preenchido.</p>
@@ -450,35 +346,40 @@ var OPERADORAS = [
   {nome:"SulAmérica", logo:"assets/a5fba0be4235165c.png"},
   {nome:"Unimed", rotulo:"Unimed Regional Fluminense", logo:"assets/e9a2dacf0a2014f2.png"}
 ];
-var REGIOES = ["Baixada Fluminense","Zona Oeste","Zona Sudoeste (Barra/Recreio)","Zona Norte","Zona Sul","Centro","Niterói / São Gonçalo","Sul Fluminense","Região Serrana","Outra cidade do RJ"];
-/* Rede do Simulador Online (13/12/2026): mapa plano do cotador -> plano do simulador.
-   Lista completa de prestadores em assets/9880d2ef46480cfa.js, carregada sob demanda. */
-var MAPA_REDE = {"Amil|Bronze RJ": {"sim": "BRONZE RJ", "chave": "BRONZE RJ", "total": 40, "h": 28, "c": 9, "l": 3, "nota": ""}, "Amil|Prata RJ": {"sim": "PRATA RJ / PRATA", "chave": "PRATA RJ", "total": 235, "h": 95, "c": 32, "l": 108, "nota": ""}, "Amil|Ouro": {"sim": "OURO", "chave": "OURO", "total": 261, "h": 108, "c": 38, "l": 115, "nota": ""}, "Amil|Platinum R1": {"sim": "PLATINUM R1 / PLATINUM R2", "chave": "PLATINUM R1", "total": 271, "h": 116, "c": 39, "l": 116, "nota": ""}, "Amil|Platinum R2": {"sim": "PLATINUM R1 / PLATINUM R2", "chave": "PLATINUM R2", "total": 271, "h": 116, "c": 39, "l": 116, "nota": ""}, "Assim Saúde|A50 Individual": {"sim": "A50", "chave": "A50", "total": 66, "h": 66, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Assim Saúde|A60 Individual": {"sim": "A60", "chave": "A60", "total": 71, "h": 71, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Leve Saúde|Top 100": {"sim": "LEVE TOP 100", "chave": "TOP 100", "total": 10, "h": 8, "c": 0, "l": 2, "nota": ""}, "Leve Saúde|Top 200": {"sim": "LEVE TOP 200 / LEVE TOP 200 - EMPRESARIAL", "chave": "TOP 200", "total": 24, "h": 17, "c": 1, "l": 6, "nota": ""}, "Leve Saúde|Leve Fácil": {"sim": "LEVE FÁCIL", "chave": "FACIL", "total": 17, "h": 11, "c": 1, "l": 5, "nota": ""}, "Samoc|Produto 400": {"sim": "SAMOC 400 / SAMOC 500 / EMPRESARIAL 400", "chave": "SAMOC 400", "total": 44, "h": 44, "c": 0, "l": 0, "nota": ""}, "Samoc|Produto 500": {"sim": "SAMOC 400 / SAMOC 500 / EMPRESARIAL 400", "chave": "SAMOC 500", "total": 44, "h": 44, "c": 0, "l": 0, "nota": ""}, "Hapvida|Smart Rio enfermaria": {"sim": "SMART RIO", "chave": "SMART RIO", "total": 44, "h": 44, "c": 0, "l": 0, "nota": ""}, "MedSênior|RJ1 enfermaria": {"sim": "MEDSÊNIOR RJ1", "chave": "MEDSENIOR RJ1", "total": 31, "h": 26, "c": 0, "l": 5, "nota": "Rede do simulador individual; confirmar na adesão."}, "MedSênior|RJ2 apartamento": {"sim": "MEDSÊNIOR RJ2", "chave": "MEDSENIOR RJ2", "total": 35, "h": 30, "c": 0, "l": 5, "nota": "Rede do simulador individual; confirmar na adesão."}, "MedSênior|Black apartamento": {"sim": "MEDSÊNIOR BLACK 5", "chave": "MEDSENIOR BLACK 5", "total": 47, "h": 41, "c": 0, "l": 6, "nota": "Rede do simulador individual; confirmar na adesão."}, "MedSênior|Infinite apartamento": {"sim": "MEDSÊNIOR INFINITE", "chave": "MEDSENIOR INFINITE", "total": 50, "h": 44, "c": 0, "l": 6, "nota": "Rede do simulador individual; confirmar na adesão."}, "Amil|Bronze RJ Mais": {"sim": "BRONZE RJ MAIS", "chave": "BRONZE RJ MAIS", "total": 162, "h": 71, "c": 28, "l": 63, "nota": ""}, "Assim Saúde|A5": {"sim": "A5 AMBULATORIAL", "chave": "A5 AMBULATORIAL", "total": 56, "h": 46, "c": 9, "l": 1, "nota": "Rede do simulador PME; confirmar na adesão."}, "Assim Saúde|A20": {"sim": "A20", "chave": "A20", "total": 16, "h": 16, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Assim Saúde|A40": {"sim": "A40", "chave": "A40", "total": 36, "h": 36, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Assim Saúde|A50": {"sim": "A50", "chave": "A50", "total": 66, "h": 66, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Assim Saúde|A60": {"sim": "A60", "chave": "A60", "total": 71, "h": 71, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Cemeru|Ouro enfermaria": {"sim": "OURO", "chave": "OURO", "total": 15, "h": 14, "c": 0, "l": 1, "nota": ""}, "Cemeru|Ouro Plus enfermaria": {"sim": "OURO PLUS", "chave": "OURO PLUS", "total": 132, "h": 56, "c": 54, "l": 22, "nota": ""}, "Cemeru|Diamante enfermaria": {"sim": "DIAMANTE", "chave": "DIAMANTE", "total": 106, "h": 35, "c": 54, "l": 17, "nota": ""}, "Cemeru|Fit enfermaria": {"sem": "Plano Fit não veio na rede do simulador (só Ouro, Ouro Plus e Diamante) e a origem/tabela do Fit ainda está para confirmar. Conferir na cotação; não associar à rede do Ouro."}, "Klini Saúde|Klini 200 AD QC": {"sim": "KLINI REDE CASA HOSPITALAR", "chave": "KLINI REDE CASA HOSPITALAR", "total": 9, "h": 9, "c": 0, "l": 0, "nota": "Correspondência a confirmar: simulador PME Rede Casa Hospitalar."}, "Klini Saúde|Klini 200 AD QP": {"sim": "KLINI REDE CASA HOSPITALAR", "chave": "KLINI REDE CASA HOSPITALAR", "total": 9, "h": 9, "c": 0, "l": 0, "nota": "Correspondência a confirmar: simulador PME Rede Casa Hospitalar."}, "Klini Saúde|Klini 400 AD QC": {"sim": "KLINI 400", "chave": "KLINI 400", "total": 32, "h": 29, "c": 3, "l": 0, "nota": "Rede do simulador PME com copart.; confirmar na adesão."}, "Klini Saúde|Klini 400 AD QP": {"sim": "KLINI 400", "chave": "KLINI 400", "total": 32, "h": 29, "c": 3, "l": 0, "nota": "Rede do simulador PME com copart.; confirmar na adesão."}, "Klini Saúde|Klini 600 AD QC": {"sim": "KLINI 600", "chave": "KLINI 600", "total": 42, "h": 38, "c": 4, "l": 0, "nota": "Rede do simulador PME com copart.; confirmar na adesão."}, "Klini Saúde|Klini 600 AD QP": {"sim": "KLINI 600", "chave": "KLINI 600", "total": 42, "h": 38, "c": 4, "l": 0, "nota": "Rede do simulador PME com copart.; confirmar na adesão."}, "Hapvida|Smart 300 enfermaria": {"sim": "SMART 300", "chave": "SMART 300", "total": 55, "h": 48, "c": 0, "l": 7, "nota": "Rede do simulador PME; confirmar na adesão."}, "Hapvida|Smart 400 enfermaria": {"sem": "Smart 400 não foi encontrado no simulador em nenhum alias conferido (há Smart 300, 500 e Prime). Conferir na cotação; não substituir pela rede do Smart 300/500."}, "Hapvida|Smart 500 enfermaria": {"sim": "SMART 500", "chave": "SMART 500", "total": 125, "h": 96, "c": 0, "l": 29, "nota": "Rede do simulador PME; confirmar na adesão."}, "MedSênior|MedSênior Adesão Enf RJ": {"sim": "MEDSÊNIOR RJ1", "chave": "MEDSENIOR RJ1", "total": 31, "h": 26, "c": 0, "l": 5, "nota": "Rede do simulador individual; confirmar na adesão."}, "MedSênior|MedSênior Adesão Apt RJ": {"sim": "MEDSÊNIOR RJ2", "chave": "MEDSENIOR RJ2", "total": 35, "h": 30, "c": 0, "l": 5, "nota": "Rede do simulador individual; confirmar na adesão."}, "MedSênior|Black Adesão 5": {"sim": "MEDSÊNIOR BLACK 5", "chave": "MEDSENIOR BLACK 5", "total": 47, "h": 41, "c": 0, "l": 6, "nota": "Rede do simulador individual; confirmar na adesão."}, "MedSênior|Infinite Adesão": {"sim": "MEDSÊNIOR INFINITE", "chave": "MEDSENIOR INFINITE", "total": 50, "h": 44, "c": 0, "l": 6, "nota": "Rede do simulador individual; confirmar na adesão."}, "Samoc|Adesão 400": {"sim": "SAMOC 400 / SAMOC 500 / EMPRESARIAL 400", "chave": "SAMOC 400", "total": 44, "h": 44, "c": 0, "l": 0, "nota": ""}, "Samoc|Adesão 500": {"sim": "SAMOC 400 / SAMOC 500 / EMPRESARIAL 400", "chave": "SAMOC 500", "total": 44, "h": 44, "c": 0, "l": 0, "nota": ""}, "SulAmérica|Direto Nacional enfermaria": {"sim": "DIRETO NACIONAL", "chave": "DIRETO NACIONAL", "total": 247, "h": 94, "c": 2, "l": 151, "nota": "Rede do simulador PME; confirmar na adesão."}, "SulAmérica|Clássico Vital enfermaria": {"sim": "CLÁSSICO VITAL", "chave": "CLASSICO VITAL", "total": 357, "h": 144, "c": 2, "l": 211, "nota": "Rede do simulador PME; confirmar na adesão."}, "SulAmérica|Clássico enfermaria": {"sim": "CLÁSSICO", "chave": "CLASSICO", "total": 136, "h": 136, "c": 0, "l": 0, "nota": "Rede do simulador PME Flex hospitalar (só hospitais listados); confirmar na adesão."}, "Unimed|Estilo Flex enfermaria": {"sim": "UNIMED ESTILO FLEX", "chave": "ESTILO FLEX", "total": 49, "h": 6, "c": 29, "l": 14, "nota": "Unimed Regional Fluminense (Solutions). Mesma rede listada para o Estilo Plus Flex."}, "Unimed|Estilo Plus Flex apartamento": {"sim": "UNIMED ESTILO PLUS FLEX", "chave": "ESTILO PLUS FLEX", "total": 49, "h": 6, "c": 29, "l": 14, "nota": "Unimed Regional Fluminense (Solutions). Mesma rede listada para o Estilo Flex."}, "Unimed|Uni Fácil Regional enfermaria": {"sim": "UNI FÁCIL REGIONAL", "chave": "UNI FACIL REGIONAL", "total": 150, "h": 9, "c": 91, "l": 50, "nota": "Unimed Regional Fluminense (Solutions). Mesma rede listada para o Uni Fácil Estadual; enfermaria e apartamento compartilham a rede do simulador."}, "Unimed|Uni Fácil Regional apartamento": {"sim": "UNI FÁCIL REGIONAL", "chave": "UNI FACIL REGIONAL", "total": 150, "h": 9, "c": 91, "l": 50, "nota": "Unimed Regional Fluminense (Solutions). Mesma rede listada para o Uni Fácil Estadual; enfermaria e apartamento compartilham a rede do simulador."}, "Unimed|Uni Fácil Estadual enfermaria": {"sim": "UNI FÁCIL ESTADUAL", "chave": "UNI FACIL ESTADUAL", "total": 150, "h": 9, "c": 91, "l": 50, "nota": "Unimed Regional Fluminense (Solutions). Mesma rede listada para o Uni Fácil Regional; enfermaria e apartamento compartilham a rede do simulador."}, "Unimed|Uni Fácil Estadual apartamento": {"sim": "UNI FÁCIL ESTADUAL", "chave": "UNI FACIL ESTADUAL", "total": 150, "h": 9, "c": 91, "l": 50, "nota": "Unimed Regional Fluminense (Solutions). Mesma rede listada para o Uni Fácil Regional; enfermaria e apartamento compartilham a rede do simulador."}, "Unimed|Unimed Estilo AD Flex enfermaria": {"sim": "UNIMED ESTILO AD FLEX", "chave": "ESTILO AD FLEX", "total": 14, "h": 6, "c": 0, "l": 8, "nota": "Unimed Regional Fluminense (Qualicorp). Simulador lista hospitais e laboratórios; sem clínicas nesta rede."}, "Unimed|Uni Fácil AD Regional enfermaria": {"sim": "UNI FÁCIL AD REGIONAL", "chave": "UNI FACIL AD REGIONAL", "total": 42, "h": 9, "c": 0, "l": 33, "nota": "Unimed Regional Fluminense (Qualicorp). Rede acumulada: Estilo AD Flex + prestadores adicionais do Uni Fácil AD Regional. Sem clínicas listadas."}, "Unimed|Uni Fácil AD Regional apartamento": {"sim": "UNI FÁCIL AD REGIONAL", "chave": "UNI FACIL AD REGIONAL", "total": 42, "h": 9, "c": 0, "l": 33, "nota": "Unimed Regional Fluminense (Qualicorp). Rede acumulada: Estilo AD Flex + prestadores adicionais do Uni Fácil AD Regional. Sem clínicas listadas."}, "Unimed|Unimed Estilo AD Plus Flex apartamento": {"sim": "UNIMED ESTILO AD PLUS FLEX", "chave": "ESTILO AD PLUS FLEX", "total": 42, "h": 9, "c": 0, "l": 33, "nota": "Unimed Regional Fluminense (Qualicorp). Simulador indica (+ Uni Fácil AD Regional), sem prestadores adicionais listados. Sem clínicas listadas."}, "Unimed|Uni Fácil AD Estadual enfermaria": {"sim": "UNI FÁCIL AD ESTADUAL", "chave": "UNI FACIL AD ESTADUAL", "total": 42, "h": 9, "c": 0, "l": 33, "nota": "Unimed Regional Fluminense (Qualicorp). Simulador indica (+ Estilo AD Plus Flex), sem prestadores adicionais listados. Sem clínicas listadas."}, "Unimed|Uni Fácil AD Estadual apartamento": {"sim": "UNI FÁCIL AD ESTADUAL", "chave": "UNI FACIL AD ESTADUAL", "total": 42, "h": 9, "c": 0, "l": 33, "nota": "Unimed Regional Fluminense (Qualicorp). Simulador indica (+ Estilo AD Plus Flex), sem prestadores adicionais listados. Sem clínicas listadas."}, "Amil|Bronze RJ copart. parcial terapias": {"sim": "BRONZE RJ", "chave": "BRONZE RJ", "total": 40, "h": 28, "c": 9, "l": 3, "nota": ""}, "Amil|Bronze RJ copart. 30%": {"sim": "BRONZE RJ", "chave": "BRONZE RJ", "total": 40, "h": 28, "c": 9, "l": 3, "nota": ""}, "Amil|Bronze RJ Mais parcial": {"sim": "BRONZE RJ MAIS", "chave": "BRONZE RJ MAIS", "total": 162, "h": 71, "c": 28, "l": 63, "nota": ""}, "Amil|Bronze RJ Mais 30%": {"sim": "BRONZE RJ MAIS", "chave": "BRONZE RJ MAIS", "total": 162, "h": 71, "c": 28, "l": 63, "nota": ""}, "Assim Saúde|A20 QC": {"sim": "A20", "chave": "A20", "total": 16, "h": 16, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Assim Saúde|A30 QC": {"sim": "A30", "chave": "A30", "total": 22, "h": 22, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Assim Saúde|A40 QC": {"sim": "A40", "chave": "A40", "total": 36, "h": 36, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Assim Saúde|A50 QC": {"sim": "A50", "chave": "A50", "total": 66, "h": 66, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Assim Saúde|A50 QP": {"sim": "A50", "chave": "A50", "total": 66, "h": 66, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Assim Saúde|A60 QC": {"sim": "A60", "chave": "A60", "total": 71, "h": 71, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Assim Saúde|A60 QP": {"sim": "A60", "chave": "A60", "total": 71, "h": 71, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Assim Saúde|A80 QP": {"sim": "A80", "chave": "A80", "total": 80, "h": 80, "c": 0, "l": 0, "nota": "Rede do simulador PME; confirmar na categoria cotada."}, "Leve Saúde|Top 200 QC": {"sim": "LEVE TOP 200 / LEVE TOP 200 - EMPRESARIAL", "chave": "TOP 200", "total": 24, "h": 17, "c": 1, "l": 6, "nota": ""}, "Leve Saúde|Top 200 QP": {"sim": "LEVE TOP 200 / LEVE TOP 200 - EMPRESARIAL", "chave": "TOP 200", "total": 24, "h": 17, "c": 1, "l": 6, "nota": ""}, "Samoc|Produto 400 Empresarial": {"sim": "SAMOC 400 / SAMOC 500 / EMPRESARIAL 400", "chave": "SAMOC 400", "total": 44, "h": 44, "c": 0, "l": 0, "nota": ""}, "Hapvida|Smart Prime enfermaria": {"sim": "SMART PRIME", "chave": "SMART PRIME", "total": 168, "h": 139, "c": 0, "l": 29, "nota": ""}, "SulAmérica|Clássico 100 enfermaria": {"sim": "CLÁSSICO 100", "chave": "CLASSICO 100", "total": 383, "h": 147, "c": 2, "l": 234, "nota": ""}};
-var RESUMO_REDE = {"Amil": {"planos": 12, "prestadores": 686}, "Assim Saúde": {"planos": 7, "prestadores": 136}, "Bradesco Saúde": {"planos": 9, "prestadores": 1548}, "Cemeru": {"planos": 3, "prestadores": 188}, "Hapvida": {"planos": 7, "prestadores": 219}, "Klini Saúde": {"planos": 4, "prestadores": 235}, "Leve Saúde": {"planos": 7, "prestadores": 50}, "MedSênior": {"planos": 8, "prestadores": 59}, "Porto Seguro": {"planos": 23, "prestadores": 427}, "Prevent Senior": {"planos": 1, "prestadores": 59}, "Samoc": {"planos": 1, "prestadores": 44}, "SulAmérica": {"planos": 8, "prestadores": 406}, "Unimed": {"planos": 4, "prestadores": 160}};
+/* Cidades (municípios) do estado do Rio de Janeiro, em ordem alfabética. */
+var CIDADES_RJ = ["Angra dos Reis","Aperibé","Araruama","Areal","Armação dos Búzios","Arraial do Cabo",
+"Barra do Piraí","Barra Mansa","Belford Roxo","Bom Jardim","Bom Jesus do Itabapoana","Cabo Frio",
+"Cachoeiras de Macacu","Cambuci","Campos dos Goytacazes","Cantagalo","Carapebus","Cardoso Moreira",
+"Carmo","Casimiro de Abreu","Comendador Levy Gasparian","Conceição de Macabu","Cordeiro","Duas Barras",
+"Duque de Caxias","Engenheiro Paulo de Frontin","Guapimirim","Iguaba Grande","Itaboraí","Itaguaí",
+"Italva","Itaocara","Itaperuna","Itatiaia","Japeri","Laje do Muriaé","Macaé","Macuco","Magé",
+"Mangaratiba","Maricá","Mendes","Mesquita","Miguel Pereira","Miracema","Natividade","Nilópolis",
+"Niterói","Nova Friburgo","Nova Iguaçu","Paracambi","Paraíba do Sul","Paraty","Paty do Alferes",
+"Petrópolis","Pinheiral","Piraí","Porciúncula","Porto Real","Quatis","Queimados","Quissamã","Resende",
+"Rio Bonito","Rio Claro","Rio das Flores","Rio das Ostras","Rio de Janeiro","Santa Maria Madalena",
+"Santo Antônio de Pádua","São Fidélis","São Francisco de Itabapoana","São Gonçalo","São João da Barra",
+"São João de Meriti","São José de Ubá","São José do Vale do Rio Preto","São Pedro da Aldeia",
+"São Sebastião do Alto","Sapucaia","Saquarema","Seropédica","Silva Jardim","Sumidouro","Tanguá",
+"Teresópolis","Trajano de Moraes","Três Rios","Valença","Varre-Sai","Vassouras","Volta Redonda"];
 var FAIXAS = [
-  {rotulo:"0 a 18 anos", idade:18}, {rotulo:"19 a 23 anos", idade:23},
-  {rotulo:"24 a 28 anos", idade:28}, {rotulo:"29 a 33 anos", idade:33},
-  {rotulo:"34 a 38 anos", idade:38}, {rotulo:"39 a 43 anos", idade:43},
-  {rotulo:"44 a 48 anos", idade:48}, {rotulo:"49 a 53 anos", idade:53},
-  {rotulo:"54 a 58 anos", idade:58}, {rotulo:"59 anos ou mais", idade:59}
+  {rotulo:"0 a 18 anos", min:0, max:18}, {rotulo:"19 a 23 anos", min:19, max:23},
+  {rotulo:"24 a 28 anos", min:24, max:28}, {rotulo:"29 a 33 anos", min:29, max:33},
+  {rotulo:"34 a 38 anos", min:34, max:38}, {rotulo:"39 a 43 anos", min:39, max:43},
+  {rotulo:"44 a 48 anos", min:44, max:48}, {rotulo:"49 a 53 anos", min:49, max:53},
+  {rotulo:"54 a 58 anos", min:54, max:58}, {rotulo:"59 anos ou mais", min:59, max:999}
 ];
 /* Operadoras de cada modalidade, na ordem definida pelo corretor.
    Individual: Leve Saúde, Prevent Senior, MedSênior, Samoc e Unimed Regional Fluminense.
    Coletivo por adesão: Amil, Assim, Cemeru, Klini, MedSênior, Samoc e Unimed Regional Fluminense.
    Empresarial: Amil, Assim, Bradesco, Cemeru, Klini, MedSênior, Porto Seguro, Samoc,
-   SulAmérica e Unimed Regional Fluminense. Nenhuma outra operadora entra nessas listas:
-   o passo 3 e a folha "Operadoras" leem somente daqui (opsDaModalidade). */
+   SulAmérica e Unimed Regional Fluminense. Nenhuma outra operadora entra nessas listas. */
 var OPS_POR_CAT = {
   individual:["Leve Saúde","Prevent Senior","MedSênior","Samoc","Unimed"],
   adesao:["Amil","Assim Saúde","Cemeru","Klini Saúde","MedSênior","Samoc","Unimed"],
   empresarial:["Amil","Assim Saúde","Bradesco Saúde","Cemeru","Klini Saúde","MedSênior","Porto Seguro","Samoc","SulAmérica","Unimed"]
 };
-var MSG_EMPRESARIAL = "Estaremos retornando em breve sua cotação e talvez precisemos de mais informações para finalizar sua cotação empresarial.";
-var estado = {cat:"", faixas:[null], ops:{}, cop:"", ord:"menor",
-  regiaoRede:"", tipoRede:"", buscaRede:"", redeCarregada:false, redeCarregando:false,
-  redeAbertas:{}, redeDestaque:"", incluirRede:false, temDependentes:false,
-  dependentesGuardados:[], envioIdx:0};
-OPERADORAS.forEach(function(o){ estado.ops[o.nome] = false; });
+var estado = {cat:"", qtd:[0,0,0,0,0,0,0,0,0,0], op:"", cop:"", planoKey:"", envioIdx:0};
+var ultimos = [], conferirAtual = null, envioAtual = null;
 
 function $(id){ return document.getElementById(id); }
 function brl(v){ return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}); }
@@ -490,7 +391,7 @@ function nomeOp(op){
 function logoHtml(op){
   var o = OPERADORAS.filter(function(x){return x.nome===op;})[0];
   if(o && o.logo) return '<img src="'+o.logo+'" alt="Logo '+esc(nomeOp(op))+'">';
-  return '<span class="nome-logo">'+esc(nomeOp(op))+'</span>';
+  return '<strong>'+esc(nomeOp(op))+'</strong>';
 }
 function opsDaModalidade(){
   var vistos = {};
@@ -503,71 +404,36 @@ function opsDaModalidade(){
 function opDaModalidade(nome){
   return opsDaModalidade().some(function(o){ return o.nome===nome; });
 }
-function faixasCompletas(){
-  return estado.faixas.length>0 && estado.faixas.every(function(f){ return f!==null && f!==undefined; });
-}
-function opsSelecionadas(){
-  return opsDaModalidade().filter(function(o){ return estado.ops[o.nome]; });
-}
+function catNome(){ return {individual:"Individual",adesao:"Coletivo por adesão",empresarial:"Empresarial / MEI"}[estado.cat] || "Modalidade não escolhida"; }
+function totalVidas(){ return estado.qtd.reduce(function(a,b){ return a+b; },0); }
 function compartilharWa(texto){ return "https://wa.me/?text="+encodeURIComponent(texto); }
-function faixaDe(plano, idade){
+function cidade(){ return $("cidade-bairro").value || ""; }
+function vidasTexto(){
+  var partes = [];
+  FAIXAS.forEach(function(f,i){
+    if(estado.qtd[i]>0) partes.push(estado.qtd[i]+(estado.qtd[i]===1 ? " vida" : " vidas")+" de "+f.rotulo);
+  });
+  return partes.length ? partes.join(", ")+" (total "+totalVidas()+(totalVidas()===1 ? " vida" : " vidas")+")" : "nenhuma vida informada";
+}
+function passoPendente(){
+  if(!estado.cat)
+    return "Comece escolhendo a modalidade de contratação no passo 2.";
+  if(totalVidas()===0)
+    return "Informe a quantidade de vidas por faixa etária no passo 2 ("+catNome().toLowerCase()+").";
+  if(estado.cat==="empresarial" && totalVidas()<2)
+    return "Empresarial / MEI é a partir de 2 ou 3 vidas: informe pelo menos 2 vidas nas faixas etárias do passo 2.";
+  if(!estado.op)
+    return "Toque no quadrante da operadora no passo 3 para ver os planos dela com os valores.";
+  return "";
+}
+function chavePlano(p){ return p.op+"|"+p.plano+"|"+p.copart+"|"+p.vig; }
+function precoNaFaixa(plano, faixa){
   for(var i=0;i<plano.faixas.length;i++){
     var f = plano.faixas[i];
-    if(idade>=f[0] && idade<=f[1]) return f;
+    if(faixa.min>=f[0] && faixa.max<=f[1]) return f[2];
+    if(faixa.min>=f[0] && faixa.min<=f[1] && f[1]>=999) return f[2];
   }
   return null;
-}
-function rotuloFaixa(f){ return f[1]>=999 ? f[0]+" anos ou mais" : f[0]+" a "+f[1]+" anos"; }
-function rotuloPessoa(i){ return i===0 ? "Titular" : "Dependente "+i; }
-function catNome(){ return {individual:"Individual",adesao:"Coletivo por adesão",empresarial:"Empresarial / MEI"}[estado.cat] || "Modalidade não escolhida"; }
-function idades(){ return estado.faixas.map(function(i){ return FAIXAS[i].idade; }); }
-function vidasTexto(){
-  return estado.faixas.map(function(f,i){
-    return rotuloPessoa(i).toLowerCase()+(f===null || f===undefined ? " sem faixa escolhida" : " na faixa de "+FAIXAS[f].rotulo);
-  }).join(", ");
-}
-function textoEmpresarial(){
-  var cliente = $("cliente").value.trim();
-  var linhas = ["Cotação empresarial plano de saúde RJ"+(cliente ? " — "+cliente : "")];
-  var ops = opsSelecionadas().map(function(o){ return nomeOp(o.nome); });
-  if(ops.length) linhas.push("Operadora(s): "+ops.join(", "));
-  linhas.push("Vidas: "+vidasTexto());
-  linhas.push("Cidade/bairro e região: "+localidade());
-  linhas.push("");
-  linhas.push(MSG_EMPRESARIAL);
-  return linhas.join("\n");
-}
-function localidade(){
-  var cidade = $("cidade-bairro").value.trim(), regiao = $("regiao").value;
-  if(cidade && regiao) return cidade+" · "+regiao;
-  return cidade || regiao || "não informada";
-}
-function regiaoCliente(){
-  var r = $("regiao").value;
-  return REGIOES.indexOf(r)>=0 ? r : "";
-}
-
-function opcoesFaixa(selecionada){
-  return '<option value=""'+(selecionada===null || selecionada===undefined ? " selected" : "")+'>Selecione a faixa etária…</option>'+
-  FAIXAS.map(function(f,i){
-    return '<option value="'+i+'"'+(i===selecionada ? " selected" : "")+'>'+f.rotulo+'</option>';
-  }).join("");
-}
-function renderVidas(){
-  $("vidas").innerHTML =
-    '<div class="vida"><label><span>Titular — faixa etária</span>'+
-    '<select data-vida="0" aria-label="Faixa etária do titular">'+opcoesFaixa(estado.faixas[0])+'</select></label></div>';
-  var deps = "";
-  for(var i=1;i<estado.faixas.length;i++){
-    deps += '<div class="vida"><label><span>'+rotuloPessoa(i)+' — faixa etária</span>'+
-      '<select data-vida="'+i+'" aria-label="Faixa etária do '+rotuloPessoa(i).toLowerCase()+'">'+
-      opcoesFaixa(estado.faixas[i])+'</select></label>'+
-      '<button type="button" class="remover" data-remover="'+i+'" aria-label="Remover dependente '+i+'">×</button></div>';
-  }
-  $("dependentes").innerHTML = deps;
-  $("area-dependentes").hidden = !estado.temDependentes;
-  $("tem-dependentes").checked = estado.temDependentes;
-  $("aviso-mei").hidden = !(estado.cat==="empresarial" && estado.faixas.length<2);
 }
 function planosDaOp(op){
   var vistos = {}, n = 0;
@@ -576,413 +442,228 @@ function planosDaOp(op){
   });
   return n;
 }
+function calcular(){
+  var resultados = [], semPreco = 0;
+  if(passoPendente()) return {resultados:resultados, semPreco:semPreco, conferir:null};
+  var planos = DADOS.planos.filter(function(p){ return p.op===estado.op && p.cat===estado.cat; });
+  if(!planos.length)
+    return {resultados:resultados, semPreco:0,
+      conferir:{op:estado.op, motivo:"Sem tabela publicada para "+catNome().toLowerCase()+" nesta operadora. Envie o pedido com a quantidade de vidas por faixa etária para cotar e conferir o valor."}};
+  planos.forEach(function(p){
+    if(estado.cop && p.copart!==estado.cop) return;
+    var linhas = [], total = 0, ok = true;
+    FAIXAS.forEach(function(f,i){
+      var q = estado.qtd[i];
+      if(!q) return;
+      var preco = precoNaFaixa(p, f);
+      if(preco===null){ ok = false; return; }
+      linhas.push({qtd:q, faixa:f.rotulo, preco:preco, subtotal:Math.round(preco*q*100)/100});
+      total += preco*q;
+    });
+    if(ok && linhas.length) resultados.push({plano:p, linhas:linhas, total:Math.round(total*100)/100});
+    else semPreco++;
+  });
+  resultados.sort(function(a,b){ return a.total-b.total || a.plano.plano.localeCompare(b.plano.plano); });
+  var conferir = null;
+  if(!resultados.length && !estado.cop)
+    conferir = {op:estado.op, motivo:"Alguma faixa etária informada está fora das faixas da tabela publicada desta operadora em "+catNome().toLowerCase()+". Envie o pedido com a quantidade de vidas por faixa etária para cotar e conferir o valor."};
+  return {resultados:resultados, semPreco:semPreco, conferir:conferir};
+}
+function cabecalhoTexto(titulo){
+  var cliente = $("cliente").value.trim();
+  var linhas = [titulo+(cliente ? " — "+cliente : "")];
+  linhas.push("Modalidade: "+catNome()+(estado.cat==="adesao" && $("profissao").value.trim() ? " ("+$("profissao").value.trim()+")" : ""));
+  linhas.push("Cidade onde mora: "+(cidade() || "não informada"));
+  linhas.push("Vidas por faixa etária: "+vidasTexto());
+  return linhas;
+}
+function textoCotacao(r){
+  var p = r.plano, linhas = cabecalhoTexto("Cotação plano de saúde RJ");
+  linhas.push(nomeOp(p.op)+" — "+p.plano+" ("+p.copart+")");
+  r.linhas.forEach(function(x){
+    linhas.push("• "+x.qtd+(x.qtd===1 ? " vida" : " vidas")+" de "+x.faixa+": "+brl(x.preco)+"/mês cada = "+brl(x.subtotal)+"/mês");
+  });
+  linhas.push("Total: "+brl(r.total)+"/mês");
+  if(p.nota) linhas.push(p.nota);
+  linhas.push("Tabela: "+p.vig+(p.ref ? " (referência)" : "")+". Carências e preço final confirmados na contratação.");
+  return linhas.join("\n");
+}
+function textoConferir(c){
+  var linhas = cabecalhoTexto("Pedido de cotação plano de saúde RJ");
+  linhas.push("Operadora: "+nomeOp(c.op));
+  linhas.push("Pode me passar os planos e os valores das mensalidades para essas vidas?");
+  return linhas.join("\n");
+}
+function assuntoEmail(r){
+  var cliente = $("cliente").value.trim();
+  return "Cotação plano de saúde RJ"+(r ? " — "+nomeOp(r.plano.op)+" "+r.plano.plano : " — "+nomeOp(estado.op))+
+    (cliente ? " — "+cliente : "");
+}
+
+/* --- Cidade e quantidades --- */
+function renderCidades(){
+  $("cidade-bairro").innerHTML = '<option value="">Selecione a cidade no RJ…</option>'+
+    CIDADES_RJ.map(function(c){ return '<option value="'+esc(c)+'">'+esc(c)+'</option>'; }).join("");
+}
+function renderQtd(){
+  var opcoes = "";
+  for(var q=0;q<=20;q++) opcoes += '<option value="'+q+'">'+q+'</option>';
+  $("qtd-grid").innerHTML = FAIXAS.map(function(f,i){
+    return '<label class="qtd-celula" data-celula="'+i+'"><span>'+f.rotulo+'</span>'+
+      '<select data-qtd="'+i+'" aria-label="Quantidade de vidas de '+f.rotulo+'">'+opcoes+'</select>'+
+      '<small>vida(s) nesta faixa</small></label>';
+  }).join("");
+  atualizarVidasUI();
+}
+function atualizarVidasUI(){
+  FAIXAS.forEach(function(f,i){
+    var sel = document.querySelector('[data-qtd="'+i+'"]');
+    var cel = document.querySelector('[data-celula="'+i+'"]');
+    if(sel) sel.value = String(estado.qtd[i]);
+    if(cel) cel.classList.toggle("ativa", estado.qtd[i]>0);
+  });
+  var total = totalVidas();
+  $("total-vidas").textContent = "Total: "+total+(total===1 ? " vida" : " vidas")+
+    (total>0 ? " · "+vidasTexto().replace(/ \(total.*\)$/,"") : "");
+  var aviso = $("aviso-vidas");
+  if(estado.cat==="empresarial" && total>0 && total<2){
+    aviso.hidden = false;
+    aviso.textContent = "Empresarial / MEI é a partir de 2 ou 3 vidas, conforme a operadora. Informe pelo menos 2 vidas para ver os planos e valores.";
+  } else if(estado.cat==="empresarial" && total===2){
+    aviso.hidden = false;
+    aviso.textContent = "Com 2 vidas, confira a nota de cada plano: algumas operadoras empresariais pedem a partir de 3 vidas.";
+  } else aviso.hidden = true;
+  $("vidas-titulo").textContent = "Quantidade de vidas por faixa etária — "+catNome();
+  $("vidas-dica").textContent = estado.cat==="empresarial"
+    ? "Informe quantas vidas entrarão no plano empresarial em cada faixa etária (a partir de 2 ou 3 vidas). Deixe 0 nas faixas sem vidas."
+    : "Informe quantas vidas entrarão no plano em cada faixa etária. Deixe 0 nas faixas sem vidas.";
+}
+
+/* --- Operadoras --- */
 function renderOps(){
   var lista = opsDaModalidade();
   if(!estado.cat){
     $("ops").innerHTML = '<p class="ops-vazio" style="grid-column:1/-1"><strong>As operadoras aparecem aqui</strong>Escolha a modalidade de contratação no passo 2 para ver as operadoras dela.</p>';
     $("ops-resumo").textContent = "Nenhuma modalidade escolhida ainda.";
-    $("ops-acoes").hidden = true;
     renderFolhaOps();
     return;
   }
-  $("ops-acoes").hidden = false;
   $("ops").innerHTML = lista.map(function(o){
     var n = planosDaOp(o.nome);
-    return '<button type="button" class="op" data-op="'+esc(o.nome)+'" aria-pressed="'+!!estado.ops[o.nome]+'">'+
+    return '<button type="button" class="op" data-op="'+esc(o.nome)+'" aria-pressed="'+(estado.op===o.nome)+'">'+
       '<span class="logo">'+logoHtml(o.nome)+'</span><strong>'+esc(nomeOp(o.nome))+'</strong>'+
-      '<small>'+(estado.cat==="empresarial" ? "Cotação empresarial sob retorno"
-        : n ? n+" plano(s) nesta modalidade" : "Sem tabela nesta modalidade — a conferir")+'</small></button>';
+      '<small>'+(n ? n+" plano(s) nesta modalidade" : "Sem tabela nesta modalidade — a conferir")+'</small></button>';
   }).join("");
-  var sel = opsSelecionadas().length;
-  $("ops-resumo").textContent = catNome()+" · "+sel+" de "+lista.length+" operadora(s) selecionada(s)"+
-    (sel ? "" : " · toque numa operadora para cotar");
+  $("ops-resumo").textContent = catNome()+" · toque no quadrante da operadora para ver os planos dela com os valores"+
+    (estado.op ? " · escolhida: "+nomeOp(estado.op) : "");
   renderFolhaOps();
 }
 function renderFolhaOps(){
   var alvo = $("folha-ops"); if(!alvo) return;
   var lista = opsDaModalidade();
-  $("folha-ops-acoes").hidden = !estado.cat;
   if(!estado.cat){
     $("folha-ops-dica").textContent = "Escolha primeiro a modalidade de contratação (passo 2 ou menu Categoria) para ver as operadoras dela.";
     alvo.innerHTML = '<p class="ops-vazio"><strong>Nenhuma modalidade escolhida</strong>As operadoras aparecem depois da modalidade.</p>';
     return;
   }
-  $("folha-ops-dica").textContent = "Marque as operadoras de "+catNome().toLowerCase()+" que quer cotar.";
+  $("folha-ops-dica").textContent = "Toque na operadora de "+catNome().toLowerCase()+" para ver os planos dela com os valores.";
   alvo.innerHTML = lista.map(function(o){
     var n = planosDaOp(o.nome);
-    return '<label class="folha-op"><input type="checkbox" data-folha-op="'+esc(o.nome)+'"'+
-      (estado.ops[o.nome] ? " checked" : "")+'>'+
+    return '<button type="button" class="folha-op" data-folha-op="'+esc(o.nome)+'" aria-pressed="'+(estado.op===o.nome)+'">'+
       '<span class="rede-logo">'+logoHtml(o.nome)+'</span>'+
-      '<strong>'+esc(nomeOp(o.nome))+'<small>'+(estado.cat==="empresarial" ? "Cotação empresarial sob retorno"
-        : n ? n+" plano(s) em "+catNome().toLowerCase() : "Sem tabela em "+catNome().toLowerCase()+" — conferir")+'</small></strong></label>';
+      '<strong>'+esc(nomeOp(o.nome))+'<small>'+(planosDaOp(o.nome) ? planosDaOp(o.nome)+" plano(s) em "+catNome().toLowerCase() : "Sem tabela em "+catNome().toLowerCase()+" — conferir")+'</small></strong></button>';
   }).join("");
 }
-function calcular(){
-  var selecionadas = opsSelecionadas().map(function(o){return o.nome;});
-  if(!estado.cat || !faixasCompletas() || estado.cat==="empresarial")
-    return {resultados:[], conferir:[], selecionadas:selecionadas};
-  var resultados = [], conferir = [], listaIdades = idades();
-  selecionadas.forEach(function(op){
-    var planos = DADOS.planos.filter(function(p){ return p.op===op && p.cat===estado.cat; });
-    if(!planos.length){ conferir.push({op:op, motivo:"Sem tabela publicada para "+catNome().toLowerCase()+". Cotar e conferir preço e rede."}); return; }
-    var algum = false;
-    planos.forEach(function(p){
-      if(estado.cop && p.copart!==estado.cop) return;
-      var pessoas = [], total = 0, ok = true;
-      listaIdades.forEach(function(idade,i){
-        var f = faixaDe(p, idade);
-        if(!f){ ok = false; return; }
-        pessoas.push({rotulo:rotuloPessoa(i), faixa:rotuloFaixa(f), preco:f[2]});
-        total += f[2];
-      });
-      if(ok){ algum = true; resultados.push({plano:p, pessoas:pessoas, total:Math.round(total*100)/100}); }
-    });
-    if(!algum && !estado.cop){
-      conferir.push({op:op, motivo:"Faixa etária fora das faixas da tabela publicada nesta modalidade. Cotar e conferir."});
-    }
-  });
-  if(estado.ord==="menor") resultados.sort(function(a,b){ return a.total-b.total || a.plano.op.localeCompare(b.plano.op); });
-  else resultados.sort(function(a,b){ return a.plano.op.localeCompare(b.plano.op) || a.total-b.total; });
-  return {resultados:resultados, conferir:conferir, selecionadas:selecionadas};
+function escolherOperadora(nome){
+  if(!opDaModalidade(nome)) return;
+  estado.op = nome;
+  estado.planoKey = "";
+  renderOps(); renderResultados();
+  var pendente = passoPendente();
+  var alvo = pendente ? $("secao-modalidade") : $("secao-plano");
+  if(alvo) alvo.scrollIntoView({behavior:"smooth", block:"start"});
 }
 
-/* --- Rede no texto de envio: resumo por região + hospitais da região do cliente --- */
-function redeResumoLinha(p){
-  var mr = MAPA_REDE[p.op+"|"+p.plano];
-  if(!mr || !mr.sim) return "Rede credenciada deste plano a conferir na cotação.";
-  return "Rede "+mr.sim+" (simulador): "+mr.total+" prestadores únicos ("+mr.h+" hospitais, "+
-    mr.c+" clínicas, "+mr.l+" laboratórios).";
-}
-function redeTextoEnvio(p){
-  var mr = MAPA_REDE[p.op+"|"+p.plano];
-  if(!mr || !mr.sim) return ["Rede credenciada: a conferir na cotação para este plano."];
-  var linhas = ["", "Rede credenciada — "+nomeOp(p.op)+" "+p.plano+" ("+mr.sim+", simulador 13/12/2026): "+
-    mr.total+" prestadores únicos ("+mr.h+" hospitais, "+mr.c+" clínicas, "+mr.l+" laboratórios)."];
-  if(!estado.redeCarregada || !window.REDE_SIM){
-    linhas.push("Lista detalhada por região disponível na rede credenciada do cotador.");
-    return linhas;
-  }
-  var g = grupoSimulador(p.op, mr.chave, estado.cat);
-  if(!g){ linhas.push("Lista detalhada por região disponível na rede credenciada do cotador."); return linhas; }
-  var porRegiao = {};
-  g.itens.forEach(function(idx){
-    var r = REDE_SIM.regioes[REDE_SIM.prestadores[idx][1]];
-    porRegiao[r] = (porRegiao[r]||0)+1;
-  });
-  var regioesOrdenadas = Object.keys(porRegiao).sort(function(a,b){ return porRegiao[b]-porRegiao[a]; });
-  linhas.push("Por região: "+regioesOrdenadas.map(function(r){ return r+" "+porRegiao[r]; }).join(" · ")+".");
-  var regiao = regiaoCliente();
-  if(!regiao){
-    linhas.push("Selecione a região do cliente na triagem para listar os hospitais da região dele.");
-    return linhas;
-  }
-  var naRegiao = g.itens.filter(function(idx){
-    return REDE_SIM.regioes[REDE_SIM.prestadores[idx][1]]===regiao;
-  });
-  var hospitais = naRegiao.filter(function(idx){ return REDE_SIM.prestadores[idx][0]===0; });
-  var clinicas = naRegiao.filter(function(idx){ return REDE_SIM.prestadores[idx][0]===1; }).length;
-  var labs = naRegiao.filter(function(idx){ return REDE_SIM.prestadores[idx][0]===2; }).length;
-  linhas.push("Na região do cliente ("+regiao+"): "+naRegiao.length+" prestadores ("+
-    hospitais.length+" hospitais, "+clinicas+" clínicas, "+labs+" laboratórios).");
-  if(!naRegiao.length){
-    linhas.push("Nenhum prestador listado nesta região para este plano; veja as regiões acima.");
-    return linhas;
-  }
-  if(hospitais.length){
-    linhas.push("Hospitais na região:");
-    hospitais.slice(0,18).forEach(function(idx){
-      var pr = REDE_SIM.prestadores[idx];
-      linhas.push("• "+pr[3]+" — "+pr[2]);
-    });
-    if(hospitais.length>18)
-      linhas.push("• + "+(hospitais.length-18)+" outros hospitais na região (lista completa na rede credenciada do cotador).");
-  }
-  return linhas;
-}
-function textoCotacao(r){
-  var p = r.plano, linhas = [];
-  var cliente = $("cliente").value.trim();
-  linhas.push("Cotação plano de saúde RJ"+(cliente ? " — "+cliente : ""));
-  linhas.push("Modalidade: "+catNome()+(estado.cat==="adesao" && $("profissao").value.trim() ? " ("+$("profissao").value.trim()+")" : ""));
-  linhas.push("Cidade/bairro e região: "+localidade());
-  linhas.push(nomeOp(p.op)+" — "+p.plano+" ("+p.copart+")");
-  r.pessoas.forEach(function(x){ linhas.push("• "+x.rotulo+", faixa de "+x.faixa+": "+brl(x.preco)+"/mês"); });
-  linhas.push("Total: "+brl(r.total)+"/mês");
-  if(estado.incluirRede){
-    redeTextoEnvio(p).forEach(function(l){ linhas.push(l); });
-  }
-  linhas.push("Tabela: "+p.vig+(p.ref ? " (referência)" : "")+". "+
-    (estado.incluirRede ? "Rede credenciada, carências e preço final confirmados na contratação."
-                        : "Carências e preço final confirmados na contratação."));
-  return linhas.join("\n");
-}
-function textoComparativo(){
-  var cliente = $("cliente").value.trim();
-  var cab = "Comparativo plano de saúde RJ"+(cliente ? " — "+cliente : "")+"\n"+catNome()+" · "+
-    vidasTexto()+" · "+localidade()+"\n";
-  var corpo = ultimos.slice(0,10).map(function(r){
-    var linha = "• "+nomeOp(r.plano.op)+" "+r.plano.plano+" ("+r.plano.copart+"): "+brl(r.total)+"/mês";
-    if(estado.incluirRede) linha += "\n  "+redeResumoLinha(r.plano);
-    return linha;
-  }).join("\n");
-  return cab + corpo + "\n"+(estado.incluirRede ? "Rede, carências e preço final confirmados na contratação." : "Carências e preço final confirmados na contratação.");
-}
-function assuntoEmail(r){
-  var cliente = $("cliente").value.trim();
-  return "Cotação plano de saúde RJ"+(r ? " — "+nomeOp(r.plano.op)+" "+r.plano.plano : " — comparativo")+
-    (cliente ? " — "+cliente : "");
-}
-var ultimos = [];
-function passoPendente(){
-  if(estado.faixas[0]===null || estado.faixas[0]===undefined)
-    return "Comece escolhendo a faixa etária do titular no passo 1.";
-  if(!faixasCompletas())
-    return "Escolha a faixa etária de cada dependente no passo 1.";
-  if(!estado.cat)
-    return "Agora escolha a modalidade de contratação no passo 2 — as operadoras dela aparecem em seguida.";
-  if(!opsSelecionadas().length)
-    return "Escolha a operadora no passo 3 para ver a cotação.";
-  return "";
-}
+/* --- Planos, valores e envio --- */
 function renderResultados(){
   var calc = calcular();
   ultimos = calc.resultados;
-  if(estado.envioIdx >= ultimos.length) estado.envioIdx = 0;
+  conferirAtual = calc.conferir;
   var pendente = passoPendente();
-  var empresarial = estado.cat==="empresarial";
-  $("envio-box").hidden = empresarial;
-  $("filtro-copart").hidden = empresarial;
-  $("ordenar").hidden = empresarial;
-  $("resumo").textContent = pendente ? pendente
-    : empresarial ? "Empresarial / MEI · "+vidasTexto()+" · "+calc.selecionadas.length+" operadora(s)"
-    : catNome()+" · "+vidasTexto()+" · "+calc.selecionadas.length+" operadora(s) · "+
-      calc.resultados.length+" plano(s) com preço"+(calc.conferir.length ? " · "+calc.conferir.length+" a conferir" : "");
-  var comp = ultimos.length ? textoComparativo() : "";
-  if(ultimos.length){
-    $("wa-tudo").href = compartilharWa(comp);
-    $("wa-tudo").removeAttribute("aria-disabled");
-    $("email-tudo").href = "mailto:?subject="+encodeURIComponent(assuntoEmail(null))+"&body="+encodeURIComponent(comp);
-    $("email-tudo").removeAttribute("aria-disabled");
-  } else {
-    $("wa-tudo").removeAttribute("href"); $("wa-tudo").setAttribute("aria-disabled","true");
-    $("email-tudo").removeAttribute("href"); $("email-tudo").setAttribute("aria-disabled","true");
-  }
-  $("copiar-tudo").disabled = !ultimos.length;
+  $("filtro-copart").hidden = !(!pendente && (ultimos.length || estado.cop));
   if(pendente){
+    $("resumo").textContent = pendente;
     $("resultados").innerHTML = '<p class="vazio">'+esc(pendente)+'</p>';
+    $("envio-box").hidden = true;
+    envioAtual = null;
     if(!$("folha-enviar").hidden) atualizarEnvio();
     return;
   }
-  if(empresarial){
-    var textoEmp = textoEmpresarial();
+  if(conferirAtual){
+    var textoConf = textoConferir(conferirAtual);
+    $("resumo").textContent = catNome()+" · "+nomeOp(estado.op)+" · "+vidasTexto();
     $("resultados").innerHTML =
-      '<div class="msg-empresarial"><p>'+esc(MSG_EMPRESARIAL)+'</p>'+
-      '<p class="nota">Operadora(s): '+esc(opsSelecionadas().map(function(o){ return nomeOp(o.nome); }).join(", "))+
-      ' · '+esc(vidasTexto())+' · '+esc(localidade())+'</p></div>'+
-      '<div class="res-acoes">'+
-      '<button type="button" class="btn btn-azul" data-copiar-empresarial="1">Copiar mensagem</button>'+
-      '<a class="btn btn-verde" target="_blank" rel="noopener" href="'+compartilharWa(textoEmp)+'">Compartilhar no WhatsApp</a>'+
-      '<a class="btn btn-contorno" href="mailto:?subject='+encodeURIComponent("Cotação empresarial plano de saúde RJ")+
-      '&body='+encodeURIComponent(textoEmp)+'">E-mail</a></div>'+
-      '<p class="envio-dica-wa">No WhatsApp, você escolhe para quem enviar — nenhum número vem preenchido.</p>';
+      '<article class="resultado conferir"><div class="res-cab"><span class="res-logo">'+logoHtml(conferirAtual.op)+'</span>'+
+      '<div><div class="op-nome">'+esc(nomeOp(conferirAtual.op))+'</div><h3>Cotar / conferir</h3></div></div>'+
+      '<p class="nota">'+esc(conferirAtual.motivo)+'</p></article>';
+    envioAtual = {texto:textoConf, assunto:assuntoEmail(null),
+      titulo:"Enviar pedido de cotação — "+nomeOp(estado.op),
+      resumo:catNome()+" · "+vidasTexto()+(cidade() ? " · "+cidade() : "")};
+    mostrarEnvio();
     if(!$("folha-enviar").hidden) atualizarEnvio();
     return;
   }
-  var html = calc.resultados.map(function(r,idx){
-    var p = r.plano, texto = textoCotacao(r);
-    return '<article class="resultado'+(idx===0 && estado.ord==="menor" ? " topo" : "")+'">'+
+  if(!ultimos.length){
+    $("resumo").textContent = catNome()+" · "+nomeOp(estado.op)+" · "+vidasTexto();
+    $("resultados").innerHTML = '<p class="vazio">Nenhum plano com preço para esse filtro de coparticipação. Troque o filtro acima.</p>';
+    $("envio-box").hidden = true;
+    envioAtual = null;
+    if(!$("folha-enviar").hidden) atualizarEnvio();
+    return;
+  }
+  var idxEscolhido = ultimos.findIndex(function(r){ return chavePlano(r.plano)===estado.planoKey; });
+  if(idxEscolhido<0) idxEscolhido = 0;
+  estado.envioIdx = idxEscolhido;
+  estado.planoKey = chavePlano(ultimos[idxEscolhido].plano);
+  $("resumo").textContent = catNome()+" · "+nomeOp(estado.op)+" · "+vidasTexto()+" · "+
+    ultimos.length+" plano(s) com preço, do menor total para o maior"+
+    (calc.semPreco ? " · "+calc.semPreco+" plano(s) sem preço para alguma faixa informada" : "");
+  $("resultados").innerHTML = ultimos.map(function(r,idx){
+    var p = r.plano, escolhido = idx===idxEscolhido;
+    return '<article class="resultado'+(escolhido ? " escolhido" : "")+'">'+
       '<div class="res-cab"><span class="res-logo">'+logoHtml(p.op)+'</span><div>'+
       '<div class="op-nome">'+esc(nomeOp(p.op))+'</div><h3>'+esc(p.plano)+'</h3></div></div>'+
       '<div class="selos"><span class="selo'+(p.copart==="Sem coparticipação" ? " verde" : "")+'">'+esc(p.copart)+'</span>'+
-      (idx===0 && estado.ord==="menor" ? '<span class="selo verde">Menor total</span>' : '')+
+      (idx===0 ? '<span class="selo verde">Menor total</span>' : '')+
+      (escolhido ? '<span class="selo verde">✓ Plano escolhido</span>' : '')+
       (p.ref ? '<span class="selo amarelo">Valor de referência</span>' : '')+'</div>'+
-      '<div class="total"><strong>'+brl(r.total)+'</strong><span>/mês · '+r.pessoas.length+' vida(s)</span></div>'+
-      '<ul class="pessoas">'+r.pessoas.map(function(x){
-        return '<li><span>'+x.rotulo+' <small>(faixa de '+x.faixa+')</small></span><b>'+brl(x.preco)+'</b></li>';
+      '<div class="total"><strong>'+brl(r.total)+'</strong><span>/mês · '+totalVidas()+(totalVidas()===1 ? " vida" : " vidas")+'</span></div>'+
+      '<ul class="pessoas">'+r.linhas.map(function(x){
+        return '<li><span>'+x.qtd+(x.qtd===1 ? " vida" : " vidas")+' de '+x.faixa+' <small>(' +brl(x.preco)+' cada)</small></span><b>'+brl(x.subtotal)+'</b></li>';
       }).join("")+'</ul>'+
       (p.nota ? '<p class="nota">'+esc(p.nota)+'</p>' : '')+
       '<p class="vig">Tabela: '+esc(p.vig)+'</p>'+
-      (function(){ var mr=MAPA_REDE[p.op+"|"+p.plano];
-        return mr && mr.sim ? '<p class="nota">Rede '+esc(mr.sim)+': <strong>'+mr.total+' prestadores únicos</strong> listados no simulador ('+mr.h+' hospitais · '+mr.c+' clínicas · '+mr.l+' laboratórios)</p>'
-                             : '<p class="nota">Rede deste plano a conferir na cotação.</p>'; })()+
-      '<div class="res-acoes">'+
-      '<button type="button" class="btn btn-azul" data-copiar="'+idx+'">Copiar</button>'+
-      '<a class="btn btn-verde" target="_blank" rel="noopener" href="'+compartilharWa(texto)+'">Compartilhar no WhatsApp</a>'+
-      '<a class="btn btn-contorno" href="mailto:?subject='+encodeURIComponent(assuntoEmail(r))+'&body='+encodeURIComponent(texto)+'">E-mail</a>'+
-      '<button type="button" class="btn btn-contorno '+(p.pdf ? "btn-rede" : "btn-rede-cheia")+'" data-ver-rede="'+esc(p.op)+'" data-ver-plano="'+esc(p.plano)+'">Ver rede deste plano</button>'+
-      (p.pdf ? '<a class="btn btn-contorno btn-pdf" target="_blank" rel="noopener" href="'+p.pdf+'">Tabela PDF</a>' : '')+
-      '</div></article>';
+      '<button type="button" class="btn '+(escolhido ? "btn-verde" : "btn-azul")+' btn-largo" data-escolher="'+idx+'">'+
+      (escolhido ? "✓ Plano escolhido — ir para o envio" : "Escolher este plano")+'</button>'+
+      (p.pdf ? '<a class="btn btn-contorno btn-largo" target="_blank" rel="noopener" href="'+p.pdf+'">Tabela PDF</a>' : '')+
+      '</article>';
   }).join("");
-  html += calc.conferir.map(function(c){
-    var msg = "Olá! Quero cotar "+nomeOp(c.op)+" ("+catNome().toLowerCase()+") para "+vidasTexto()+
-      ", cidade/região "+localidade()+". Pode me passar preço e rede credenciada?";
-    return '<article class="resultado conferir"><div class="res-cab"><span class="res-logo">'+logoHtml(c.op)+'</span>'+
-      '<div><div class="op-nome">'+esc(nomeOp(c.op))+'</div><h3>Cotar / conferir</h3></div></div>'+
-      '<p class="nota">'+esc(c.motivo)+'</p>'+
-      '<div class="res-acoes"><a class="btn btn-verde" style="grid-column:1/-1" target="_blank" rel="noopener" href="'+compartilharWa(msg)+'">Compartilhar pedido no WhatsApp</a></div></article>';
-  }).join("");
-  $("resultados").innerHTML = html || '<p class="vazio">Nenhum plano com preço para esse filtro. Troque a coparticipação ou confira nas operadoras.</p>';
+  var escolhidoR = ultimos[idxEscolhido];
+  envioAtual = {texto:textoCotacao(escolhidoR), assunto:assuntoEmail(escolhidoR),
+    titulo:"Enviar cotação — "+nomeOp(escolhidoR.plano.op)+" "+escolhidoR.plano.plano,
+    resumo:brl(escolhidoR.total)+"/mês · "+vidasTexto()+(cidade() ? " · "+cidade() : "")};
+  mostrarEnvio();
   if(!$("folha-enviar").hidden) atualizarEnvio();
 }
-function slugRede(op, plano){
-  return "rede-"+(op+"-"+plano).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
-    .replace(/[^a-z0-9]+/g,"-");
+function mostrarEnvio(){
+  if(!envioAtual){ $("envio-box").hidden = true; return; }
+  $("envio-box").hidden = false;
+  $("envio-titulo").textContent = envioAtual.titulo;
+  $("envio-resumo").textContent = envioAtual.resumo;
+  $("wa-envio").href = compartilharWa(envioAtual.texto);
+  $("email-envio").href = "mailto:?subject="+encodeURIComponent(envioAtual.assunto)+
+    "&body="+encodeURIComponent(envioAtual.texto);
 }
-function semAcento(s){ return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
-function carregarRede(depois){
-  if(estado.redeCarregada){ if(depois) depois(); return; }
-  if(estado.redeCarregando){
-    if(depois){
-      var espera = setInterval(function(){
-        if(estado.redeCarregada){ clearInterval(espera); depois(); }
-        else if(!estado.redeCarregando){ clearInterval(espera); depois(); }
-      }, 250);
-    }
-    return;
-  }
-  estado.redeCarregando = true;
-  var s = document.createElement("script");
-  s.src = "assets/9880d2ef46480cfa.js";
-  s.onload = function(){ estado.redeCarregada = true; estado.redeCarregando = false;
-    renderRede(); renderResultados(); if(depois) depois(); };
-  s.onerror = function(){ estado.redeCarregando = false;
-    $("rede").innerHTML = '<p class="vazio">Não foi possível carregar a rede agora. Toque em “Carregar rede” para tentar de novo.</p>'+
-      '<button type="button" class="btn btn-azul btn-largo" id="btn-carregar-rede">Carregar rede do simulador</button>';
-    if(depois) depois(); };
-  document.body.appendChild(s);
-}
-function grupoSimulador(op, chave, catPref){
-  if(!window.REDE_SIM) return null;
-  var cands = REDE_SIM.planos.filter(function(g){ return g.op===op && g.chaves.indexOf(chave)>=0; });
-  if(!cands.length) return null;
-  for(var i=0;i<cands.length;i++) if(cands[i].cats.indexOf(catPref)>=0) return cands[i];
-  return cands[0];
-}
-function prestadoresFiltrados(g){
-  var q = semAcento(estado.buscaRede.trim());
-  return g.itens.filter(function(idx){
-    var pr = REDE_SIM.prestadores[idx];
-    if(estado.tipoRede && REDE_SIM.tipos[pr[0]]!==estado.tipoRede) return false;
-    if(estado.regiaoRede && REDE_SIM.regioes[pr[1]]!==estado.regiaoRede) return false;
-    if(q && semAcento(pr[3]+" "+pr[2]+" "+REDE_SIM.tipos[pr[0]]).indexOf(q)<0) return false;
-    return true;
-  });
-}
-function htmlPrestadores(g){
-  var ids = prestadoresFiltrados(g);
-  if(!ids.length) return '<p class="nota">Nenhum prestador com esse filtro neste plano.</p>';
-  var LIMITE = 120, mostrar = ids.slice(0, LIMITE);
-  var grupos = {}, ordem = [];
-  mostrar.forEach(function(idx){
-    var pr = REDE_SIM.prestadores[idx];
-    var chave = REDE_SIM.regioes[pr[1]]+" — "+pr[2];
-    if(!grupos[chave]){ grupos[chave]=[]; ordem.push(chave); }
-    grupos[chave].push(pr);
-  });
-  var html = '<div class="prestadores">'+ordem.map(function(chave){
-    return '<h4>'+esc(chave)+'</h4>'+grupos[chave].map(function(pr){
-      return '<div class="prestador"><span class="tipo">'+esc(REDE_SIM.tipos[pr[0]].replace(/s$/,""))+'</span>'+esc(pr[3])+'</div>';
-    }).join("");
-  }).join("")+'</div>';
-  if(ids.length>LIMITE) html += '<p class="nota">Mostrando '+LIMITE+' de '+ids.length+' prestadores. Use a busca ou o filtro de região para refinar.</p>';
-  return html;
-}
-function contagemHtml(g){
-  var c=[0,0,0];
-  g.itens.forEach(function(idx){ c[REDE_SIM.prestadores[idx][0]]++; });
-  return g.itens.length+' prestadores únicos · '+c[0]+' hospitais · '+c[1]+' clínicas · '+c[2]+' laboratórios';
-}
-function blocoPlanoSim(op, g, titulo, selo, nota, idBloco){
-  var filtrados = (estado.buscaRede || estado.regiaoRede || estado.tipoRede) ? prestadoresFiltrados(g).length : null;
-  if(filtrados===0 && estado.buscaRede) return "";
-  var aberto = !!estado.buscaRede || idBloco===estado.redeDestaque;
-  return '<details class="rede-plano-det'+(idBloco===estado.redeDestaque ? " destaque" : "")+'"'+(idBloco ? ' id="'+idBloco+'"' : '')+
-    ' data-grupo="'+esc(op)+'|'+esc(g.chaves[0])+'|'+esc(g.cats[0])+'"'+(aberto ? " open" : "")+'>'+
-    '<summary><strong>'+esc(titulo)+'</strong>'+(selo||'')+
-    '<span class="contagem">'+contagemHtml(g)+(filtrados!==null ? ' · '+filtrados+' no filtro' : '')+'</span></summary>'+
-    '<p class="nota">Simulador: '+esc(g.nome)+' · fonte '+esc(g.fontes.join("; "))+' (13/12/2026)'+(nota ? '. '+esc(nota) : '')+'</p>'+
-    '<div class="prestadores-slot">'+(aberto ? htmlPrestadores(g) : '')+'</div></details>';
-}
-function renderRede(){
-  var regioes = [""].concat(REGIOES).concat(["Rio — zona não especificada"]);
-  $("regioes-rede").innerHTML = regioes.map(function(r){
-    return '<button type="button" data-regiao="'+esc(r)+'" aria-pressed="'+(r===estado.regiaoRede)+'">'+esc(r||"Todas as regiões")+'</button>';
-  }).join("");
-  var selecionadas = OPERADORAS.slice();
-  function planosRede(o){
-    var planos = [], vistos = {};
-    DADOS.planos.forEach(function(pl){
-      if(pl.op!==o.nome || vistos[pl.plano]) return;
-      if(estado.cat && pl.cat!==estado.cat) return;
-      vistos[pl.plano]=true; planos.push(pl);
-    });
-    return planos;
-  }
-  if(!estado.redeCarregada){
-    $("rede").innerHTML = selecionadas.map(function(o){
-      var r = RESUMO_REDE[o.nome] || {planos:0,prestadores:0};
-      var planos = planosRede(o);
-      var linhas = planos.map(function(p){
-        var mr = MAPA_REDE[p.op+"|"+p.plano];
-        return '<div class="rede-plano" id="'+slugRede(p.op,p.plano)+'"><div class="rede-plano-cab"><strong>'+esc(p.plano)+'</strong>'+
-          (mr && mr.sim ? '<span class="selo verde">'+mr.total+' prestadores únicos</span></div><p>Rede '+esc(mr.sim)+': '+mr.h+' hospitais · '+mr.c+' clínicas · '+mr.l+' laboratórios no simulador.</p>'
-                        : '<span class="selo amarelo">Conferir</span></div><p>'+esc((mr&&mr.sem)||"Rede a conferir na cotação.")+'</p>')+'</div>';
-      }).join("");
-      if(!planos.length) linhas = '<div class="rede-plano"><p>'+(estado.cat ? "Sem plano com tabela nesta modalidade; " : "")+'rede do simulador disponível ao carregar.</p></div>';
-      return '<details class="rede-op" data-rede-grupo="'+esc(o.nome)+'"'+(estado.redeAbertas[o.nome] ? " open" : "")+'>'+
-        '<summary><span class="rede-logo">'+logoHtml(o.nome)+'</span>'+
-        '<span class="rede-op-nome">'+esc(nomeOp(o.nome))+'<small>'+r.planos+' plano(s) no simulador · '+r.prestadores+' prestadores</small></span></summary>'+
-        '<div class="rede-corpo">'+linhas+'</div></details>';
-    }).join("")+
-    '<button type="button" class="btn btn-azul btn-largo" id="btn-carregar-rede">'+
-    (estado.redeCarregando ? "Carregando rede…" : "Carregar rede completa do simulador")+'</button>';
-    return;
-  }
-  $("rede").innerHTML = selecionadas.map(function(o){
-    var usados = {}, blocos = "";
-    var planos = planosRede(o);
-    planos.forEach(function(p){
-      var mr = MAPA_REDE[p.op+"|"+p.plano];
-      var id = slugRede(p.op, p.plano);
-      if(mr && mr.sim){
-        var g = grupoSimulador(p.op, mr.chave, estado.cat);
-        if(g){ usados[g.nome]=true;
-          blocos += blocoPlanoSim(p.op, g, p.plano, '<span class="selo verde">Rede do simulador</span>', mr.nota, id);
-          return;
-        }
-      }
-      if(!estado.buscaRede)
-        blocos += '<div class="rede-plano'+(id===estado.redeDestaque ? " destaque" : "")+'" id="'+id+'">'+
-          '<div class="rede-plano-cab"><strong>'+esc(p.plano)+'</strong><span class="selo amarelo">Conferir</span></div>'+
-          '<p>'+esc((mr&&mr.sem)||"Rede a conferir na cotação.")+'</p></div>';
-    });
-    var outros = REDE_SIM.planos.filter(function(g){ return g.op===o.nome && !usados[g.nome]; });
-    var blocosOutros = outros.map(function(g){
-      return blocoPlanoSim(o.nome, g, g.nome, '<span class="selo">Simulador</span>', "", "");
-    }).join("");
-    if(blocosOutros && !estado.buscaRede) blocos += '<p class="nota" style="margin-top:12px"><strong>Outros planos do simulador</strong></p>'+blocosOutros;
-    else blocos += blocosOutros;
-    if(!blocos) blocos = '<p class="vazio">Nenhum prestador encontrado com essa busca nesta operadora.</p>';
-    var r = RESUMO_REDE[o.nome] || {planos:0,prestadores:0};
-    var abrir = estado.redeAbertas[o.nome] || !!estado.buscaRede;
-    return '<details class="rede-op" data-rede-grupo="'+esc(o.nome)+'"'+(abrir ? " open" : "")+'>'+
-      '<summary><span class="rede-logo">'+logoHtml(o.nome)+'</span>'+
-      '<span class="rede-op-nome">'+esc(nomeOp(o.nome))+'<small>'+r.planos+' plano(s) no simulador · '+r.prestadores+' prestadores'+(estado.cat ? ' · '+catNome() : '')+'</small></span></summary>'+
-      '<div class="rede-corpo">'+blocos+'</div></details>';
-  }).join("");
-}
-function renderTabelas(){
-  var q = $("busca-tabela").value.trim().toLowerCase();
-  var lista = DADOS.tabelas.filter(function(t){
-    return !q || (t.titulo+" "+t.vig).toLowerCase().indexOf(q) >= 0;
-  });
-  $("tabelas").innerHTML = lista.length ? lista.map(function(t){
-    return '<div class="tabela-linha"><div><strong>'+esc(t.titulo)+'</strong><span>'+esc(t.vig)+'</span></div>'+
-      (t.pdf ? '<a class="btn btn-contorno" target="_blank" rel="noopener" href="'+t.pdf+'">Abrir</a>'
-             : '<span>Após cotação</span>')+'</div>';
-  }).join("") : '<p class="vazio">Nenhuma tabela com esse nome.</p>';
-}
-function atualizar(){ renderVidas(); renderResultados(); renderRede(); }
 function copiar(texto, botao){
   function feito(){ if(botao){ var antes = botao.textContent; botao.textContent = "Copiado ✓";
     setTimeout(function(){ botao.textContent = antes; }, 1800); } }
@@ -999,13 +680,9 @@ function copiar(texto, botao){
 }
 function setCategoria(cat){
   estado.cat = cat;
-  OPERADORAS.forEach(function(o){ estado.ops[o.nome] = false; });
-  estado.envioIdx = 0; estado.cop = ""; estado.ord = "menor";
+  estado.op = ""; estado.planoKey = ""; estado.cop = ""; estado.envioIdx = 0;
   Array.prototype.forEach.call($("filtro-copart").children, function(x){
     x.setAttribute("aria-pressed", !x.getAttribute("data-cop"));
-  });
-  Array.prototype.forEach.call($("ordenar").children, function(x){
-    x.setAttribute("aria-pressed", x.getAttribute("data-ord")==="menor");
   });
   Array.prototype.forEach.call($("categorias").children, function(x){
     x.setAttribute("aria-pressed", x.getAttribute("data-cat")===cat);
@@ -1014,31 +691,27 @@ function setCategoria(cat){
     x.setAttribute("aria-pressed", x.getAttribute("data-cat")===cat);
   });
   $("campo-profissao").hidden = cat !== "adesao";
-  $("aviso-empresarial").hidden = cat !== "empresarial";
-  $("modalidade-dica").textContent = cat==="empresarial"
-    ? "Empresarial / MEI: escolha a operadora no passo 3 para montar a mensagem de retorno."
-    : "Modalidade "+catNome().toLowerCase()+": escolha a operadora no passo 3.";
-  renderOps(); atualizar();
-}
-function setIncluirRede(valor){
-  estado.incluirRede = valor;
-  $("incluir-rede").checked = valor;
-  $("envio-incluir-rede").checked = valor;
-  $("incluir-rede-dica").textContent = valor
-    ? (estado.redeCarregada
-        ? "Marcado: o envio leva o valor junto com a rede do plano por região"+(regiaoCliente() ? ", com os hospitais de "+regiaoCliente()+"." : ". Selecione a região do cliente na triagem para listar os hospitais da região dele.")
-        : "Marcado: carregando a rede do simulador para montar o envio com valor + rede…")
-    : "Desmarcado: envia só o valor. Marcado: envia o valor junto com a rede do plano, por região, com os hospitais da região do cliente.";
-  if(valor && !estado.redeCarregada) carregarRede(function(){ setIncluirRede(estado.incluirRede); });
-  renderResultados();
-}
-function irPara(id){
-  fecharFolha();
-  var alvo = $(id);
-  if(alvo) alvo.scrollIntoView({behavior:"smooth", block:"start"});
+  $("vidas-vazio").hidden = true;
+  $("area-vidas").hidden = false;
+  $("modalidade-dica").textContent = "Guia "+catNome()+": informe abaixo a quantidade de vidas por faixa etária e depois toque na operadora no passo 3.";
+  atualizarVidasUI();
+  renderOps(); renderResultados();
 }
 
-/* --- Folha inferior: categoria, operadoras e envio --- */
+/* --- Tabelas --- */
+function renderTabelas(){
+  var q = $("busca-tabela").value.trim().toLowerCase();
+  var lista = DADOS.tabelas.filter(function(t){
+    return !q || (t.titulo+" "+t.vig).toLowerCase().indexOf(q) >= 0;
+  });
+  $("tabelas").innerHTML = lista.length ? lista.map(function(t){
+    return '<div class="tabela-linha"><div><strong>'+esc(t.titulo)+'</strong><span>'+esc(t.vig)+'</span></div>'+
+      (t.pdf ? '<a class="btn btn-contorno" target="_blank" rel="noopener" href="'+t.pdf+'">Abrir</a>'
+             : '<span>Após cotação</span>')+'</div>';
+  }).join("") : '<p class="vazio">Nenhuma tabela com esse nome.</p>';
+}
+
+/* --- Folha inferior --- */
 var folhaAtual = "";
 function abrirFolha(qual, titulo){
   folhaAtual = qual;
@@ -1063,49 +736,40 @@ function fecharFolha(){
 }
 function prepararEnvio(){
   var sel = $("envio-plano");
-  var empresarial = estado.cat==="empresarial" && !passoPendente();
-  $("label-envio-rede").hidden = estado.cat==="empresarial";
-  if(empresarial){
-    sel.innerHTML = '<option value="0">Cotação empresarial — '+
-      esc(opsSelecionadas().map(function(o){ return nomeOp(o.nome); }).join(", "))+'</option>';
-    $("envio-dica").textContent = MSG_EMPRESARIAL;
-  } else if(!ultimos.length){
-    sel.innerHTML = '<option value="">'+esc(passoPendente() || "Nenhum plano com preço para enviar")+'</option>';
-    $("envio-dica").textContent = passoPendente() ||
-      "Ainda não há plano com preço para enviar. Confira a modalidade, as faixas etárias e a operadora selecionada.";
-  } else {
+  if(ultimos.length){
     sel.innerHTML = ultimos.map(function(r,i){
       return '<option value="'+i+'"'+(i===estado.envioIdx ? " selected" : "")+'>'+
         esc(nomeOp(r.plano.op)+" "+r.plano.plano+" ("+r.plano.copart+") — "+brl(r.total)+"/mês")+'</option>';
     }).join("");
-    $("envio-dica").textContent = "Escolha o plano e como enviar: só o valor, ou o valor junto com a rede credenciada.";
+    $("envio-dica").textContent = "Escolha o plano e envie a cotação pelo WhatsApp ou por e-mail.";
+  } else if(conferirAtual){
+    sel.innerHTML = '<option value="0">'+esc("Pedido de cotação — "+nomeOp(conferirAtual.op)+" ("+catNome().toLowerCase()+")")+'</option>';
+    $("envio-dica").textContent = conferirAtual.motivo;
+  } else {
+    sel.innerHTML = '<option value="">'+esc(passoPendente() || "Nenhum plano com preço para enviar")+'</option>';
+    $("envio-dica").textContent = passoPendente() ||
+      "Ainda não há plano para enviar. Confira a modalidade, a quantidade de vidas e a operadora.";
   }
-  $("envio-incluir-rede").checked = estado.incluirRede;
   atualizarEnvio();
 }
 function atualizarEnvio(){
   var email = $("envio-email").value.trim();
-  var empresarial = estado.cat==="empresarial" && !passoPendente();
-  var r = ultimos[estado.envioIdx];
-  if(!empresarial && !r){
+  if(!envioAtual){
     $("envio-email-btn").removeAttribute("href"); $("envio-email-btn").setAttribute("aria-disabled","true");
     $("envio-wa-btn").removeAttribute("href"); $("envio-wa-btn").setAttribute("aria-disabled","true");
     $("envio-copiar").disabled = true;
     return;
   }
-  var texto = empresarial ? textoEmpresarial() : textoCotacao(r);
-  var assunto = empresarial ? "Cotação empresarial plano de saúde RJ" : assuntoEmail(r);
+  if(ultimos.length) $("envio-plano").value = String(estado.envioIdx);
   $("envio-email-btn").href = "mailto:"+encodeURIComponent(email)+
-    "?subject="+encodeURIComponent(assunto)+"&body="+encodeURIComponent(texto);
+    "?subject="+encodeURIComponent(envioAtual.assunto)+"&body="+encodeURIComponent(envioAtual.texto);
   $("envio-email-btn").removeAttribute("aria-disabled");
-  $("envio-wa-btn").href = compartilharWa(texto);
+  $("envio-wa-btn").href = compartilharWa(envioAtual.texto);
   $("envio-wa-btn").removeAttribute("aria-disabled");
   $("envio-copiar").disabled = false;
 }
 
-$("regiao").innerHTML = '<option value="">Selecione a região…</option>'+
-  REGIOES.map(function(r){ return '<option>'+esc(r)+'</option>'; }).join("")+
-  '<option>Outro estado / fora do RJ</option>';
+/* --- Eventos --- */
 $("categorias").addEventListener("click", function(e){
   var b = e.target.closest("[data-cat]"); if(!b) return;
   setCategoria(b.getAttribute("data-cat"));
@@ -1113,62 +777,28 @@ $("categorias").addEventListener("click", function(e){
 $("folha-categorias").addEventListener("click", function(e){
   var b = e.target.closest("[data-cat]"); if(!b) return;
   setCategoria(b.getAttribute("data-cat"));
-  irPara("secao-operadoras");
+  fecharFolha();
+  $("secao-modalidade").scrollIntoView({behavior:"smooth", block:"start"});
 });
-function vidaMudou(e){
-  var i = e.target.getAttribute("data-vida"); if(i===null) return;
-  estado.faixas[+i] = e.target.value==="" ? null : +e.target.value;
-  renderVidas(); renderResultados();
-}
-$("vidas").addEventListener("change", vidaMudou);
-$("dependentes").addEventListener("change", vidaMudou);
-$("dependentes").addEventListener("click", function(e){
-  var i = e.target.getAttribute("data-remover"); if(i===null) return;
-  estado.faixas.splice(+i,1); atualizar();
+$("qtd-grid").addEventListener("change", function(e){
+  var i = e.target.getAttribute("data-qtd"); if(i===null) return;
+  estado.qtd[+i] = +e.target.value || 0;
+  atualizarVidasUI();
+  renderResultados();
 });
-$("tem-dependentes").addEventListener("change", function(){
-  estado.temDependentes = this.checked;
-  if(this.checked){
-    if(estado.faixas.length<2)
-      estado.faixas = [estado.faixas[0]].concat(
-        estado.dependentesGuardados.length ? estado.dependentesGuardados : [null]);
-  } else {
-    estado.dependentesGuardados = estado.faixas.slice(1);
-    estado.faixas = [estado.faixas[0]];
-  }
-  atualizar();
-  if(this.checked){
-    var sel = $("dependentes").querySelector("select");
-    if(sel) sel.focus();
-  }
-});
-$("add-vida").addEventListener("click", function(){
-  if(estado.faixas.length >= 10) return;
-  estado.faixas.push(null); atualizar();
-  var sels = $("dependentes").querySelectorAll("select");
-  if(sels.length) sels[sels.length-1].focus();
+$("limpar-vidas").addEventListener("click", function(){
+  estado.qtd = [0,0,0,0,0,0,0,0,0,0];
+  atualizarVidasUI();
+  renderResultados();
 });
 $("ops").addEventListener("click", function(e){
   var b = e.target.closest("[data-op]"); if(!b) return;
-  var nome = b.getAttribute("data-op");
-  if(!opDaModalidade(nome)) return;
-  estado.ops[nome] = !estado.ops[nome];
-  b.setAttribute("aria-pressed", !!estado.ops[nome]);
-  renderOps(); renderResultados(); renderRede();
+  escolherOperadora(b.getAttribute("data-op"));
 });
-function marcarOps(valor){
-  opsDaModalidade().forEach(function(o){ estado.ops[o.nome] = valor; });
-  renderOps(); renderResultados(); renderRede();
-}
-$("ops-todas").addEventListener("click", function(){ marcarOps(true); });
-$("ops-limpar").addEventListener("click", function(){ marcarOps(false); });
-$("folha-ops-todas").addEventListener("click", function(){ marcarOps(true); });
-$("folha-ops-limpar").addEventListener("click", function(){ marcarOps(false); });
-$("folha-ops").addEventListener("change", function(e){
-  var nome = e.target.getAttribute("data-folha-op"); if(!nome) return;
-  if(!opDaModalidade(nome)){ renderFolhaOps(); return; }
-  estado.ops[nome] = e.target.checked;
-  renderOps(); renderResultados(); renderRede();
+$("folha-ops").addEventListener("click", function(e){
+  var b = e.target.closest("[data-folha-op]"); if(!b) return;
+  fecharFolha();
+  escolherOperadora(b.getAttribute("data-folha-op"));
 });
 $("filtro-copart").addEventListener("click", function(e){
   var b = e.target.closest("[data-cop]"); if(!b) return;
@@ -1176,139 +806,51 @@ $("filtro-copart").addEventListener("click", function(e){
   Array.prototype.forEach.call(this.children, function(x){ x.setAttribute("aria-pressed", x===b); });
   renderResultados();
 });
-$("ordenar").addEventListener("click", function(e){
-  var b = e.target.closest("[data-ord]"); if(!b) return;
-  estado.ord = b.getAttribute("data-ord");
-  Array.prototype.forEach.call(this.children, function(x){ x.setAttribute("aria-pressed", x===b); });
-  renderResultados();
-});
-$("regioes-rede").addEventListener("click", function(e){
-  var b = e.target.closest("[data-regiao]"); if(!b) return;
-  estado.regiaoRede = b.getAttribute("data-regiao");
-  carregarRede(); renderRede();
-});
-$("tipos-rede").addEventListener("click", function(e){
-  var b = e.target.closest("[data-tipo]"); if(!b) return;
-  estado.tipoRede = b.getAttribute("data-tipo");
-  Array.prototype.forEach.call(this.children, function(x){ x.setAttribute("aria-pressed", x===b); });
-  carregarRede(); renderRede();
-});
-$("busca-rede").addEventListener("input", function(){
-  estado.buscaRede = this.value;
-  if(this.value.trim()) carregarRede();
-  renderRede();
-});
-$("rede").addEventListener("click", function(e){
-  if(e.target.id==="btn-carregar-rede"){ renderRede(); carregarRede(); }
-});
 $("resultados").addEventListener("click", function(e){
-  var btnRede = e.target.closest("[data-ver-rede]");
-  if(btnRede){
-    var op = btnRede.getAttribute("data-ver-rede");
-    estado.redeAbertas[op] = true;
-    estado.redeDestaque = slugRede(op, btnRede.getAttribute("data-ver-plano"));
-    estado.buscaRede = ""; $("busca-rede").value = "";
-    estado.regiaoRede = regiaoCliente(); estado.tipoRede = "";
-    Array.prototype.forEach.call($("tipos-rede").children, function(x){ x.setAttribute("aria-pressed", !x.getAttribute("data-tipo")); });
-    renderRede();
-    carregarRede(function(){
-      var alvo = document.getElementById(estado.redeDestaque);
-      if(alvo) alvo.scrollIntoView({behavior:"smooth", block:"center"});
-    });
-    var alvo2 = document.getElementById(estado.redeDestaque) || $("secao-rede");
-    if(alvo2) alvo2.scrollIntoView({behavior:"smooth", block:"center"});
-    return;
-  }
-  if(e.target.getAttribute("data-copiar-empresarial")!==null){
-    copiar(textoEmpresarial(), e.target); return;
-  }
-  var i = e.target.getAttribute("data-copiar"); if(i===null) return;
-  var botao = e.target, r = ultimos[+i];
-  if(estado.incluirRede && !estado.redeCarregada){
-    botao.textContent = "Carregando rede…";
-    carregarRede(function(){ copiar(textoCotacao(r), botao); });
-  } else copiar(textoCotacao(r), botao);
+  var i = e.target.getAttribute("data-escolher"); if(i===null) return;
+  var r = ultimos[+i]; if(!r) return;
+  estado.planoKey = chavePlano(r.plano);
+  renderResultados();
+  $("envio-box").scrollIntoView({behavior:"smooth", block:"start"});
 });
-$("rede").addEventListener("toggle", function(e){
-  var grupo = e.target.getAttribute && e.target.getAttribute("data-rede-grupo");
-  if(grupo) estado.redeAbertas[grupo] = e.target.open;
-  var chaveGrupo = e.target.getAttribute && e.target.getAttribute("data-grupo");
-  if(chaveGrupo && e.target.open && estado.redeCarregada){
-    var slot = e.target.querySelector(".prestadores-slot");
-    if(slot && !slot.innerHTML){
-      var partes = chaveGrupo.split("|");
-      var g = grupoSimulador(partes[0], partes[1], partes[2]);
-      if(g) slot.innerHTML = htmlPrestadores(g);
-    }
-  }
-}, true);
-if("IntersectionObserver" in window){
-  var obsRede = new IntersectionObserver(function(entradas){
-    if(entradas[0].isIntersecting){ carregarRede(); obsRede.disconnect(); }
-  }, {rootMargin:"500px"});
-  obsRede.observe($("secao-rede"));
-}
-$("incluir-rede").addEventListener("change", function(){ setIncluirRede(this.checked); });
-$("envio-incluir-rede").addEventListener("change", function(){ setIncluirRede(this.checked); atualizarEnvio(); });
-$("copiar-tudo").addEventListener("click", function(){
-  if(!ultimos.length) return;
-  copiar(textoComparativo(), this);
+$("copiar-envio").addEventListener("click", function(){
+  if(envioAtual) copiar(envioAtual.texto, this);
 });
-["profissao","cliente","cidade-bairro"].forEach(function(id){
-  $(id).addEventListener("input", function(){
-    renderResultados();
-    if(estado.incluirRede) setIncluirRede(true);
-  });
+["profissao","cliente"].forEach(function(id){
+  $(id).addEventListener("input", renderResultados);
 });
-$("regiao").addEventListener("change", function(){
-  estado.regiaoRede = regiaoCliente();
-  renderResultados(); renderRede();
-  if(estado.incluirRede) setIncluirRede(true);
-});
+$("cidade-bairro").addEventListener("change", renderResultados);
 $("busca-tabela").addEventListener("input", renderTabelas);
-
-/* Menu inferior */
 document.querySelector(".menu-inferior").addEventListener("click", function(e){
   var b = e.target.closest("[data-nav]"); if(!b) return;
   Array.prototype.forEach.call(this.children, function(x){ x.classList.toggle("ativo", x===b); });
   var qual = b.getAttribute("data-nav");
   if(qual==="operadoras") abrirFolha("operadoras", "Operadoras para cotar");
   else if(qual==="categoria") abrirFolha("categoria", "Categoria do atendimento");
-  else if(qual==="email") abrirFolha("enviar", "Enviar cotação");
-  else if(qual==="rede"){
-    fecharFolha();
-    carregarRede();
-    $("secao-rede").scrollIntoView({behavior:"smooth", block:"start"});
-  }
+  else if(qual==="enviar") abrirFolha("enviar", "Enviar cotação");
 });
 $("folha-fechar").addEventListener("click", fecharFolha);
 $("folha-fundo").addEventListener("click", function(e){
   if(e.target===this) fecharFolha();
-  var ir = e.target.closest("[data-ir]");
-  if(ir) irPara(ir.getAttribute("data-ir"));
 });
 document.addEventListener("keydown", function(e){
   if(e.key==="Escape") fecharFolha();
 });
 $("envio-plano").addEventListener("change", function(){
-  estado.envioIdx = +this.value || 0;
+  var r = ultimos[+this.value];
+  if(r){ estado.planoKey = chavePlano(r.plano); renderResultados(); }
   atualizarEnvio();
 });
-["envio-email"].forEach(function(id){
-  $(id).addEventListener("input", atualizarEnvio);
-});
+$("envio-email").addEventListener("input", atualizarEnvio);
 $("envio-copiar").addEventListener("click", function(){
-  if(estado.cat==="empresarial" && !passoPendente()){ copiar(textoEmpresarial(), this); return; }
-  var r = ultimos[estado.envioIdx]; if(!r) return;
-  var botao = this;
-  if(estado.incluirRede && !estado.redeCarregada){
-    botao.textContent = "Carregando rede…";
-    carregarRede(function(){ copiar(textoCotacao(r), botao); });
-  } else copiar(textoCotacao(r), botao);
+  if(envioAtual) copiar(envioAtual.texto, this);
 });
 
-renderOps(); atualizar(); renderTabelas();
+renderCidades();
+renderQtd();
+renderOps();
+renderResultados();
+renderTabelas();
 </script>
-
 </body>
 </html>
