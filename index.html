@@ -143,6 +143,12 @@ details.secao summary::after{content:"▾";margin-left:auto;color:var(--azul-viv
 details.secao[open] summary::after{content:"▴"}
 details.secao .corpo{margin-top:14px}
 .rodape{color:var(--suave);font-size:.9rem;text-align:center;margin:6px 0 0}
+.lembradas{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+border:2px solid var(--verde-vivo);background:var(--verde-claro);border-radius:16px;
+padding:12px 14px;margin:0 0 14px}
+.lembradas p{margin:0;font-weight:800}
+.lembradas small{display:block;color:var(--suave);font-weight:700}
+.lembradas .btn{min-height:46px;padding:8px 14px}
 
 /* Menu inferior e folha */
 .menu-inferior{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:40;
@@ -194,11 +200,16 @@ border-radius:10px;display:flex;align-items:center;justify-content:center;paddin
     <p class="sub">Escolha a cidade, a modalidade e a quantidade de vidas por faixa etária. Depois toque na operadora, escolha o plano com o valor e envie pelo WhatsApp ou e-mail.</p>
   </header>
 
+  <div class="lembradas" id="lembradas" hidden>
+    <p>Última cotação restaurada<small id="lembradas-resumo">Suas escolhas ficam salvas neste aparelho para a próxima abertura.</small></p>
+    <button type="button" class="btn btn-contorno" id="nova-cotacao">Nova cotação (limpar)</button>
+  </div>
+
   <section class="secao" aria-labelledby="t1" id="secao-cidade">
     <h2 id="t1"><span class="passo">1</span> Cidade onde mora</h2>
     <div class="duo">
       <label class="campo"><span>Cidade ou bairro onde mora</span>
-        <select id="cidade-bairro" aria-label="Cidade onde mora, no estado do Rio de Janeiro"></select>
+        <select id="cidade-bairro" name="cidade" autocomplete="address-level2" aria-label="Cidade onde mora, no estado do Rio de Janeiro"></select>
       </label>
       <label class="campo"><span>Nome do cliente (opcional)</span>
         <input id="cliente" type="text" placeholder="Para a mensagem de envio" autocomplete="off">
@@ -380,6 +391,43 @@ var OPS_POR_CAT = {
 };
 var estado = {cat:"", qtd:[0,0,0,0,0,0,0,0,0,0], op:"", cop:"", planoKey:"", envioIdx:0};
 var ultimos = [], conferirAtual = null, envioAtual = null;
+/* Últimas escolhas da cotação, salvas só neste aparelho/navegador.
+   Nome, profissão e e-mail do cliente nunca são salvos. */
+var CHAVE_LEMBRADAS = "cotador-corretor-ultimas-escolhas-v1";
+var restaurando = false;
+function salvarEscolhas(){
+  if(restaurando) return;
+  try{
+    localStorage.setItem(CHAVE_LEMBRADAS, JSON.stringify({
+      cidade:cidade(), cat:estado.cat, qtd:estado.qtd,
+      op:estado.op, cop:estado.cop, planoKey:estado.planoKey
+    }));
+  }catch(e){}
+}
+function lerEscolhas(){
+  try{
+    var bruto = localStorage.getItem(CHAVE_LEMBRADAS);
+    if(!bruto) return null;
+    var d = JSON.parse(bruto);
+    if(!d || typeof d!=="object") return null;
+    var cat = ["individual","adesao","empresarial"].indexOf(d.cat)>=0 ? d.cat : "";
+    var qtd = FAIXAS.map(function(f,i){
+      var q = parseInt(d.qtd && d.qtd[i],10);
+      return isNaN(q) ? 0 : Math.min(20, Math.max(0,q));
+    });
+    return {
+      cidade: CIDADES_RJ.indexOf(d.cidade)>=0 ? d.cidade : "",
+      cat: cat,
+      qtd: qtd,
+      op: (cat && (OPS_POR_CAT[cat]||[]).indexOf(d.op)>=0) ? d.op : "",
+      cop: ["","Sem coparticipação","Copart Parcial","Copart Total","Com coparticipação"].indexOf(d.cop)>=0 ? d.cop : "",
+      planoKey: typeof d.planoKey==="string" ? d.planoKey : ""
+    };
+  }catch(e){ return null; }
+}
+function limparEscolhasSalvas(){
+  try{ localStorage.removeItem(CHAVE_LEMBRADAS); }catch(e){}
+}
 
 function $(id){ return document.getElementById(id); }
 function brl(v){ return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}); }
@@ -586,6 +634,7 @@ function escolherOperadora(nome){
 
 /* --- Planos, valores e envio --- */
 function renderResultados(){
+  salvarEscolhas();
   var calc = calcular();
   ultimos = calc.resultados;
   conferirAtual = calc.conferir;
@@ -678,11 +727,12 @@ function copiar(texto, botao){
     document.body.removeChild(ta);
   }
 }
-function setCategoria(cat){
+function setCategoria(cat, preservar){
   estado.cat = cat;
-  estado.op = ""; estado.planoKey = ""; estado.cop = ""; estado.envioIdx = 0;
+  if(!preservar){ estado.op = ""; estado.planoKey = ""; estado.cop = ""; }
+  estado.envioIdx = 0;
   Array.prototype.forEach.call($("filtro-copart").children, function(x){
-    x.setAttribute("aria-pressed", !x.getAttribute("data-cop"));
+    x.setAttribute("aria-pressed", x.getAttribute("data-cop")===estado.cop);
   });
   Array.prototype.forEach.call($("categorias").children, function(x){
     x.setAttribute("aria-pressed", x.getAttribute("data-cat")===cat);
@@ -846,10 +896,58 @@ $("envio-copiar").addEventListener("click", function(){
   if(envioAtual) copiar(envioAtual.texto, this);
 });
 
+$("nova-cotacao").addEventListener("click", function(){
+  limparEscolhasSalvas();
+  estado = {cat:"", qtd:[0,0,0,0,0,0,0,0,0,0], op:"", cop:"", planoKey:"", envioIdx:0};
+  $("cidade-bairro").value = "";
+  $("cliente").value = "";
+  $("profissao").value = "";
+  $("envio-email").value = "";
+  Array.prototype.forEach.call($("categorias").children, function(x){ x.setAttribute("aria-pressed","false"); });
+  Array.prototype.forEach.call($("folha-categorias").children, function(x){ x.setAttribute("aria-pressed","false"); });
+  Array.prototype.forEach.call($("filtro-copart").children, function(x){
+    x.setAttribute("aria-pressed", !x.getAttribute("data-cop"));
+  });
+  $("campo-profissao").hidden = true;
+  $("vidas-vazio").hidden = false;
+  $("area-vidas").hidden = true;
+  $("modalidade-dica").textContent = "Escolha a modalidade para informar a quantidade de vidas por faixa etária e ver as operadoras dela.";
+  $("lembradas").hidden = true;
+  atualizarVidasUI();
+  renderOps();
+  restaurando = true; renderResultados(); restaurando = false;
+  limparEscolhasSalvas();
+  $("secao-cidade").scrollIntoView({behavior:"smooth", block:"start"});
+});
+
 renderCidades();
 renderQtd();
-renderOps();
-renderResultados();
+var lembradas = lerEscolhas();
+var temLembradas = lembradas && (lembradas.cat || lembradas.cidade ||
+  lembradas.qtd.some(function(q){ return q>0; }));
+if(temLembradas){
+  restaurando = true;
+  $("cidade-bairro").value = lembradas.cidade;
+  estado.qtd = lembradas.qtd;
+  estado.op = lembradas.op;
+  estado.cop = lembradas.cop;
+  estado.planoKey = lembradas.planoKey;
+  atualizarVidasUI();
+  if(lembradas.cat) setCategoria(lembradas.cat, true);
+  else { renderOps(); renderResultados(); }
+  restaurando = false;
+  var partesLembradas = [];
+  if(lembradas.cidade) partesLembradas.push(lembradas.cidade);
+  if(lembradas.cat) partesLembradas.push(catNome());
+  if(totalVidas()>0) partesLembradas.push(vidasTexto());
+  if(estado.op) partesLembradas.push(nomeOp(estado.op));
+  $("lembradas-resumo").textContent = partesLembradas.join(" · ")+
+    " — salvo neste aparelho. Toque em Nova cotação para limpar.";
+  $("lembradas").hidden = false;
+} else {
+  renderOps();
+  restaurando = true; renderResultados(); restaurando = false;
+}
 renderTabelas();
 </script>
 </body>
