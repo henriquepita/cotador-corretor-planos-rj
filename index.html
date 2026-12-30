@@ -67,7 +67,11 @@ color:var(--suave);font-weight:700;margin:0}
 .qtd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px}
 .qtd-celula{display:block;border:2px solid var(--linha);border-radius:16px;padding:10px;background:var(--card)}
 .qtd-celula span{display:block;font-weight:900;font-size:.92rem;line-height:1.2;margin-bottom:8px;text-align:center}
-.qtd-celula select{text-align:center;font-size:1.25rem;font-weight:900;min-height:52px;padding:8px 4px}
+.qtd-stepper{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.qtd-btn{flex:none;width:44px;height:52px;border-radius:14px;border:2px solid var(--azul-vivo);background:var(--azul-claro);color:var(--azul);font:inherit;font-size:1.6rem;font-weight:900;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.qtd-btn:active{transform:scale(.96)}
+.qtd-btn:disabled{opacity:.35;cursor:default;transform:none}
+.qtd-num{flex:1;text-align:center;font-size:1.5rem;font-weight:900;min-width:32px}
 .qtd-celula small{display:block;text-align:center;color:var(--suave);font-weight:700;margin-top:6px;font-size:.8rem}
 .qtd-celula.ativa{border-color:var(--verde-vivo);background:var(--verde-claro)}
 .qtd-celula.ativa small{color:var(--verde)}
@@ -632,20 +636,25 @@ function renderCidades(){
     CIDADES_RJ.map(function(c){ return '<option value="'+esc(c)+'">'+esc(c)+'</option>'; }).join("");
 }
 function renderQtd(){
-  var opcoes = "";
-  for(var q=0;q<=20;q++) opcoes += '<option value="'+q+'">'+q+'</option>';
   $("qtd-grid").innerHTML = FAIXAS.map(function(f,i){
-    return '<label class="qtd-celula" data-celula="'+i+'"><span>'+f.rotulo+'</span>'+
-      '<select data-qtd="'+i+'" aria-label="Quantidade de vidas de '+f.rotulo+'">'+opcoes+'</select>'+
-      '<small>vida(s) nesta faixa</small></label>';
+    return '<div class="qtd-celula" data-celula="'+i+'"><span>'+f.rotulo+'</span>'+
+      '<div class="qtd-stepper">'+
+      '<button type="button" class="qtd-btn" data-qtd-menos="'+i+'" aria-label="Diminuir vidas de '+f.rotulo+'">−</button>'+
+      '<output class="qtd-num" data-qtd-num="'+i+'" aria-label="Quantidade de vidas de '+f.rotulo+'">0</output>'+
+      '<button type="button" class="qtd-btn" data-qtd-mais="'+i+'" aria-label="Aumentar vidas de '+f.rotulo+'">+</button>'+
+      '</div><small>vida(s) nesta faixa</small></div>';
   }).join("");
   atualizarVidasUI();
 }
 function atualizarVidasUI(){
   FAIXAS.forEach(function(f,i){
-    var sel = document.querySelector('[data-qtd="'+i+'"]');
+    var num = document.querySelector('[data-qtd-num="'+i+'"]');
+    var menos = document.querySelector('[data-qtd-menos="'+i+'"]');
+    var mais = document.querySelector('[data-qtd-mais="'+i+'"]');
     var cel = document.querySelector('[data-celula="'+i+'"]');
-    if(sel) sel.value = String(estado.qtd[i]);
+    if(num) num.textContent = String(estado.qtd[i]);
+    if(menos) menos.disabled = estado.qtd[i]<=0;
+    if(mais) mais.disabled = estado.qtd[i]>=20;
     if(cel) cel.classList.toggle("ativa", estado.qtd[i]>0);
   });
   var total = totalVidas();
@@ -1511,9 +1520,12 @@ $("folha-categorias").addEventListener("click", function(e){
   fecharFolha();
   $("secao-modalidade").scrollIntoView({behavior:"smooth", block:"start"});
 });
-$("qtd-grid").addEventListener("change", function(e){
-  var i = e.target.getAttribute("data-qtd"); if(i===null) return;
-  estado.qtd[+i] = +e.target.value || 0;
+$("qtd-grid").addEventListener("click", function(e){
+  var mais = e.target.closest("[data-qtd-mais]");
+  var menos = e.target.closest("[data-qtd-menos]");
+  if(!mais && !menos) return;
+  var i = +(mais || menos).getAttribute(mais ? "data-qtd-mais" : "data-qtd-menos");
+  estado.qtd[i] = Math.max(0, Math.min(20, estado.qtd[i] + (mais ? 1 : -1)));
   atualizarVidasUI();
   renderResultados();
 });
