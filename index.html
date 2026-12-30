@@ -832,8 +832,8 @@ function setCategoria(cat, preservar){
    Tabela padrão da Planos de Saúde do Rio: o mesmo modelo serve para
    qualquer operadora/plano, venha a tabela de onde vier. */
 var PDF_W = 595.28, PDF_H = 841.89;
-var PDF_AZUL = "#0b3d91", PDF_AZUL_VIVO = "#0b5ed7", PDF_VERDE = "#128c4a",
-    PDF_VERDE_CLARO = "#e7f7ee", PDF_AZUL_CLARO = "#eef4fb", PDF_LINHA = "#d5e1ef",
+var PDF_AZUL = "#0b3d91", PDF_AZUL_VIVO = "#0b5ed7", PDF_VERDE = "#1b9bd8",
+    PDF_VERDE_CLARO = "#e1f3fc", PDF_AZUL_CLARO = "#eef4fb", PDF_LINHA = "#d5e1ef",
     PDF_TEXTO = "#12233d", PDF_SUAVE = "#4c6076", PDF_ZEBRA = "#f2f7fd",
     PDF_AMARELO_BG = "#fff7db", PDF_AMARELO = "#7a5c00", PDF_AMARELO_LINHA = "#ecd27a";
 var _pdfCanvasCtx = null;
@@ -1248,13 +1248,13 @@ function construirPdfCotacao(d, imagens){
     textoPdf(doc, "Rede credenciada — "+d.operadora+" "+d.rede.plano, M, y+16, 15, true, PDF_AZUL); y+=28;
     y=paragrafoPdf(doc, d.rede.hospitais.length+" hospitais credenciados. Fonte: Amil com coparticipação (Supermed), adesão, coparticipação parcial, ANASPL, fevereiro de 2026. A rede pode mudar: confirme hospital, atendimento e condições antes da contratação. Códigos: H internação eletiva, HP pediátrica, PS pronto-socorro, PSI infantil, PA pronto atendimento, PSO ortopédico, M maternidade.", M, y, LARG, 9.5, 13, false, PDF_SUAVE)+10;
     d.rede.hospitais.forEach(function(h,idx){
-      var linhas=quebrarTextoPdf(h[0], LARG-150, 9.5, true);
-      var altura=Math.max(24, linhas.length*12+10);
+      var linhas=quebrarTextoPdf(h[0], LARG-170, 9.5, true);
+      var altura=Math.max(28, linhas.length*12+16);
       espaco(altura+4);
       if(idx%2) retanguloPdf(doc,M,y,LARG,altura,PDF_ZEBRA);
       linhas.forEach(function(l,k){ textoPdf(doc,l,M+8,y+14+k*12,9.5,true,PDF_TEXTO); });
-      textoPdf(doc,h[1],DIREITA-8,y+14,8.5,false,PDF_SUAVE,"direita");
-      if(h[2]) textoPdf(doc,h[2],DIREITA-8,y+26,8.5,true,PDF_VERDE,"direita");
+      if(h[2]) textoPdf(doc,h[2],DIREITA-8,y+14,8.5,true,PDF_VERDE,"direita");
+      textoPdf(doc,h[1],M+8,y+14+linhas.length*12,8.5,false,PDF_SUAVE);
       linhaPdf(doc,M,y+altura,DIREITA,y+altura,PDF_LINHA,0.7);
       y+=altura;
     });
